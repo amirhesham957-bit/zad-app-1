@@ -11,6 +11,10 @@ import 'package:integration_test/integration_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:zad/app/shell/zad_bottom_nav_bar.dart';
+import 'package:zad/app/wiring/zad_wiring.dart';
+import 'package:zad/core/design/components/zad_idle_motion.dart';
+import 'package:zad/core/design/components/zad_network_image.dart';
+import 'package:zad/shared/inventory/presentation/item_photo.dart';
 import 'package:zad/app/zad_shell.dart';
 import 'package:zad/core/design/zad_theme.dart';
 import 'package:zad/features/onboarding/presentation/intro_screen.dart';
@@ -22,6 +26,12 @@ void main() {
   final harness = ShellHarness();
 
   setUpAll(() async {
+    // What bootstrap() does on the phone and test/flutter_test_config.dart does
+    // in tests: without it the late ZadSlots are unset and Home throws.
+    wireZad();
+    ZadNetworkImage.diskCache = false;
+    ZadItemPhoto.loops = false;
+    ZadIdleMotion.loops = false;
     tz_data.initializeTimeZones();
     await initializeDateFormatting('ar');
     await harness.open();

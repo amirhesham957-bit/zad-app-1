@@ -56,6 +56,10 @@ jobs:
           target: google_apis
           profile: pixel_5
           disable-animations: true
+          # Run 46319334832-era boots froze on `internal_glFenceSync` / EGL fence sync 12288 with the
+          # default `-gpu swiftshader_indirect` (emulator 37.x) on the 2-core runner. API 30 is kept (owner's
+          # spec); `-gpu guest` renders in software without the EGL path, and -no-boot-anim cuts boot CPU.
+          emulator-options: -no-window -gpu guest -no-snapshot -noaudio -no-boot-anim
           working-directory: zad_flutter
           script: >
             flutter drive
