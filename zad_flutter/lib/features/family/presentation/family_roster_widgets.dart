@@ -9,6 +9,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart' show NumberFormat;
+import 'package:zad/core/design/components/zad_card.dart';
 import 'package:zad/core/design/components/zad_network_image.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
@@ -43,7 +44,13 @@ String rosterLastSeenText(ZadL10n l, RosterMember m, DateTime now) {
 /// when [online] is given.
 class RosterAvatar extends StatelessWidget {
   /// Creates the avatar.
-  const new({required this.member, this.size = 56, this.online, super.key});
+  const new({
+    required this.member,
+    this.size = 56,
+    this.online,
+    this.generic = false,
+    super.key,
+  });
 
   /// The member.
   final RosterMember member;
@@ -53,6 +60,10 @@ class RosterAvatar extends StatelessWidget {
 
   /// Whether to draw the dot, and its colour: true green, false grey.
   final bool? online;
+
+  /// The name is a server default («فرد من العيلة»): draw a person icon, not
+  /// its first letter. A picked emoji still wins.
+  final bool generic;
 
   @override
   Widget build(BuildContext context) {
@@ -65,17 +76,24 @@ class RosterAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         color: ZadWorldColors.family.withValues(alpha: 0.85),
       ),
-      child: Text(
-        a != null && !member.avatarIsUrl
-            ? a
-            : (member.name.characters.firstOrNull ?? '?').toUpperCase(),
-        key: const ValueKey<String>('roster-avatar-text'),
-        style: TextStyle(
-          color: Colors.white,
-          fontWeight: FontWeight.w700,
-          fontSize: size * (a != null && !member.avatarIsUrl ? 0.5 : 0.4),
-        ),
-      ),
+      child: generic && (a == null || member.avatarIsUrl)
+          ? Icon(
+              Icons.person,
+              key: const ValueKey<String>('roster-avatar-icon'),
+              color: Colors.white,
+              size: size * 0.55,
+            )
+          : Text(
+              a != null && !member.avatarIsUrl
+                  ? a
+                  : (member.name.characters.firstOrNull ?? '?').toUpperCase(),
+              key: const ValueKey<String>('roster-avatar-text'),
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: size * (a != null && !member.avatarIsUrl ? 0.5 : 0.4),
+              ),
+            ),
     );
     final face = member.avatarIsUrl
         ? ClipOval(
@@ -185,15 +203,131 @@ class _Chip extends StatelessWidget {
   }
 }
 
-/// The member sheet's sections from `zad_view_family(member)`: the numbers
-/// the server allowed, and its actions. Nothing while it loads or when the
-/// answer is `ok: false` (no consent, not deployed).
+/// The three chips under a member's name: «آخر ظهور», missed doses and open
+/// tasks. A null count (the server hid it) draws no chip.
+class RosterStatusChips extends StatelessWidget {
+  /// Creates the row.
+  const new({required this.member, required this.now, super.key});
+
+  /// The member.
+  final RosterMember member;
+
+  /// The clock.
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Wrap(
+      spacing: ZadSpacing.sm,
+      runSpacing: ZadSpacing.xs,
+      children: <Widget>[
+        _Chip(
+          key: const ValueKey<String>('roster-chip-seen'),
+          text: rosterLastSeenText(l, member, now),
+        ),
+        if (member.missedDoses case final n?)
+          _Chip(
+            key: const ValueKey<String>('roster-chip-missed'),
+            text: l.wsMemberMissed(n),
+            alert: n > 0,
+          ),
+        if (member.openTasks case final n?)
+          _Chip(
+            key: const ValueKey<String>('roster-chip-tasks'),
+            text: l.wsMemberTasks(n),
+          ),
+      ],
+    );
+  }
+}
+
+/// A titled card of the member sheet.
+class MemberCard extends StatelessWidget {
+  /// Creates the card.
+  const new({
+    required this.icon,
+    required this.title,
+    required this.children,
+    this.color = ZadWorldColors.family,
+    super.key,
+  });
+
+  /// The section's icon.
+  final IconData icon;
+
+  /// «الفلوس», «الصحة» …
+  final String title;
+
+  /// The body.
+  final List<Widget> children;
+
+  /// The accent.
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: ZadSpacing.lg),
+    child: ZadCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(icon, size: 18, color: color),
+              const SizedBox(width: ZadSpacing.sm),
+              Text(title, style: ZadType.titleSmall),
+            ],
+          ),
+          const SizedBox(height: ZadSpacing.sm),
+          ...children,
+        ],
+      ),
+    ),
+  );
+}
+
+/// Which card of the sheet a number of `zad_view_family` belongs to.
+enum MemberViewGroup {
+  /// «الفلوس».
+  money,
+
+  /// «الصحة».
+  health,
+
+  /// «البيت».
+  home,
+
+  /// The server's action chips, with no card.
+  actions,
+}
+
+/// The sheet's numbers from `zad_view_family(member)` for one [group]: the
+/// numbers the server allowed, and its actions. Nothing while it loads, when
+/// the answer is `ok: false` (no consent, not deployed), or when the group
+/// has no number. [card] false draws only the lines, for a card that is
+/// already open.
 class MemberViewSections extends ConsumerWidget {
-  /// Creates the sections.
-  const new({required this.memberId, super.key});
+  /// Creates the group.
+  const new({
+    required this.memberId,
+    required this.group,
+    this.card = true,
+    this.missedDoses,
+    super.key,
+  });
 
   /// The member the view is for.
   final String memberId;
+
+  /// Which card.
+  final MemberViewGroup group;
+
+  /// Whether to wrap the lines in their own titled card.
+  final bool card;
+
+  /// The roster's missed doses, a line of the health card; null is hidden.
+  final int? missedDoses;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -201,56 +335,74 @@ class MemberViewSections extends ConsumerWidget {
     if (v == null) return const SizedBox.shrink();
     final l = context.l10n;
     String n(String k) => NumberFormat('#,##0', 'en').format(v.numbers[k]);
-    final lines = <(String, String)>[
-      for (final (key, label) in <(String, String)>[
-        ('medicines_active', l.wsMedicines),
+    if (group == MemberViewGroup.actions) {
+      final actions = worldActions(context, v.actions);
+      if (actions.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: ZadSpacing.lg),
+        child: Wrap(
+          key: const ValueKey<String>('member-view-actions'),
+          spacing: ZadSpacing.sm,
+          children: <Widget>[
+            for (final WorldStatusAction a in actions)
+              ActionChip(label: Text(a.label), onPressed: a.onTap),
+          ],
+        ),
+      );
+    }
+    final keys = switch (group) {
+      MemberViewGroup.money => <(String, String)>[
         ('spent_30d', l.wsNumSpent30d),
-        ('appointments_7d', l.wsNumAppts7d),
         ('goals_active', l.wsNumGoals),
+      ],
+      MemberViewGroup.health => <(String, String)>[
+        ('medicines_active', l.wsMedicines),
+        ('appointments_7d', l.wsNumAppts7d),
+      ],
+      _ => <(String, String)>[
         ('inventory_items', l.wsNumInventory),
         ('low_stock', l.wsLowStock),
-      ])
+      ],
+    };
+    final lines = <(String, String)>[
+      for (final (key, label) in keys)
         if (v.numbers[key] != null) (label, n(key)),
+      if (group == MemberViewGroup.health && missedDoses != null)
+        (l.wsMemberMissed(missedDoses!), '$missedDoses'),
     ];
-    final actions = worldActions(context, v.actions);
-    if (lines.isEmpty && actions.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: ZadSpacing.xl),
-      child: Column(
-        key: const ValueKey<String>('member-view-sections'),
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+    if (lines.isEmpty) return const SizedBox.shrink();
+    final rows = <Widget>[
+      for (final (label, value) in lines)
+        Padding(
+          padding: const EdgeInsets.only(bottom: ZadSpacing.xs),
+          child: Row(
             children: <Widget>[
-              const Icon(
-                ZadIcons.selected,
-                size: 18,
-                color: ZadWorldColors.family,
-              ),
-              const SizedBox(width: 6),
-              Text(l.wsMemberDetails, style: ZadType.titleSmall),
+              Expanded(child: Text(label, style: ZadType.bodyMedium)),
+              Text(value, style: ZadType.titleSmall),
             ],
           ),
-          const SizedBox(height: ZadSpacing.sm),
-          for (final (label, value) in lines)
-            Padding(
-              padding: const EdgeInsets.only(bottom: ZadSpacing.xs),
-              child: Row(
-                children: <Widget>[
-                  Expanded(child: Text(label, style: ZadType.bodyMedium)),
-                  Text(value, style: ZadType.titleSmall),
-                ],
-              ),
-            ),
-          if (actions.isNotEmpty)
-            Wrap(
-              spacing: ZadSpacing.sm,
-              children: <Widget>[
-                for (final WorldStatusAction a in actions)
-                  ActionChip(label: Text(a.label), onPressed: a.onTap),
-              ],
-            ),
-        ],
+        ),
+    ];
+    if (!card) {
+      return Column(
+        key: ValueKey<String>('member-view-${group.name}'),
+        children: rows,
+      );
+    }
+    return KeyedSubtree(
+      key: ValueKey<String>('member-view-${group.name}'),
+      child: MemberCard(
+        icon: switch (group) {
+          MemberViewGroup.money => ZadIcons.wallet,
+          MemberViewGroup.health => ZadIcons.pharmacy,
+          _ => ZadIcons.home,
+        },
+        title: switch (group) {
+          MemberViewGroup.money => 'الفلوس',
+          MemberViewGroup.health => 'الصحة',
+          _ => 'البيت',
+        },
+        children: rows,
       ),
     );
   }

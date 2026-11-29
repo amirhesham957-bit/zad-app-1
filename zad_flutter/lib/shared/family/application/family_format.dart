@@ -24,13 +24,18 @@ const Set<String> _serverDefaultAliases = <String>{
 };
 // l10n: data-end
 
+/// Whether [alias] is one the server stored for lack of a typed name: it names
+/// nobody, so the UI shows the role instead.
+bool isDefaultFamilyAlias(String alias) =>
+    _serverDefaultAliases.contains(alias.trim());
+
 /// Who the family is named for: `family_groups` has no name, so its admin. The
 /// server's default aliases name nobody, so they give null.
 String? familyOwnerAlias(Family family) {
   for (final member in family.members) {
     final alias = member.alias.trim();
     if (member.role != FamilyRole.admin || alias.isEmpty) continue;
-    if (_serverDefaultAliases.contains(alias)) continue;
+    if (isDefaultFamilyAlias(alias)) continue;
     return alias;
   }
   return null;

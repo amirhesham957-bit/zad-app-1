@@ -719,6 +719,39 @@ class _MemberSheet extends ConsumerWidget {
   final String viewerUserId;
   final bool showFinancials;
 
+  // TODO(member-card): the server write path for a display name comes in a
+  // later slice; until then saving only says so.
+  void _saveNameSoon(BuildContext context) =>
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('التعديل قريباً')),
+      );
+
+  Future<void> _editName(BuildContext context, String current) async {
+    final save = await showFieldDialog<bool>(
+      context: context,
+      initial: <String>[isDefaultFamilyAlias(current) ? '' : current],
+      builder: (c, fields) => AlertDialog(
+        title: const Text('تعديل الاسم'),
+        content: TextField(
+          controller: fields[0],
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'الاسم'),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(false),
+            child: const Text('إلغاء'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(c).pop(true),
+            child: const Text('حفظ'),
+          ),
+        ],
+      ),
+    );
+    if ((save ?? false) && context.mounted) _saveNameSoon(context);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final family = ref.watch(familyControllerProvider).family;
@@ -733,6 +766,19 @@ class _MemberSheet extends ConsumerWidget {
     final isMe = member.userId == viewerUserId;
     final now = ref.read(nowProvider)();
     final roster = ref.watch(familyRosterProvider).value?.byId(member.id);
+
+    final isChild = member.role == FamilyRole.child;
+    final hid = roster?.householdMemberId;
+    final rawName = roster != null && roster.name.isNotEmpty
+        ? roster.name
+        : member.alias;
+    final generic = isDefaultFamilyAlias(rawName);
+    final roleTitle = switch (member.role) {
+      FamilyRole.admin => 'مدير العائلة',
+      FamilyRole.child => 'ابن/ابنة',
+      FamilyRole.member => 'عضو',
+    };
+    final title = generic ? roleTitle : rawName;
 
     return DraggableScrollableSheet(
       expand: false,
@@ -749,6 +795,7 @@ class _MemberSheet extends ConsumerWidget {
                   member: roster,
                   size: 72,
                   online: rosterIsOnline(roster, now),
+                  generic: generic,
                 )
               else
                 _avatar(member, size: 64),
@@ -757,168 +804,223 @@ class _MemberSheet extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(member.alias, style: ZadType.headlineMedium),
                     Text(
-                      switch (member.role) {
-                        FamilyRole.admin => 'مدير العائلة',
-                        FamilyRole.child => 'ابن/ابنة',
-                        FamilyRole.member => 'عضو',
-                      },
-                      style: ZadType.bodyMedium.copyWith(
-                        color: ZadColors.inkMuted,
-                      ),
+                      title,
+                      key: const ValueKey<String>('member-sheet-title'),
+                      style: ZadType.headlineMedium,
                     ),
-                    if (roster != null)
+                    if (!generic)
                       Text(
-                        rosterLastSeenText(context.l10n, roster, now),
-                        style: ZadType.labelSmall.copyWith(
+                        roleTitle,
+                        style: ZadType.bodyMedium.copyWith(
                           color: ZadColors.inkMuted,
                         ),
                       ),
                   ],
                 ),
               ),
-            ],
-          ),
-          if (roster?.householdMemberId != null)
-            MemberViewSections(memberId: roster!.householdMemberId!),
-          const SizedBox(height: ZadSpacing.xl),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: <Widget>[
-              if (showFinancials) ...<Widget>[
-                _StatItem(
-                  label: 'الرصيد',
-                  value: familyMoney(member.balance, currency),
-                ),
-                _StatItem(
-                  label: 'الهدف',
-                  value: member.savingsGoal > 0
-                      ? familyMoney(member.savingsGoal, currency)
-                      : '---',
-                ),
-              ],
-              _StatItem(label: 'الأشجار', value: '${trees.length}'),
-            ],
-          ),
-          if (viewerIsAdult && !isMe) ...<Widget>[
-            const SizedBox(height: ZadSpacing.xl),
-            MemberFollowSection(
-              ownerId: member.userId,
-              currency: currency,
-              followsAutomatically:
-                  viewerIsAdmin && member.role == FamilyRole.child,
-            ),
-          ],
-          if (viewerIsAdmin && member.role == FamilyRole.child) ...<Widget>[
-            const SizedBox(height: ZadSpacing.xl),
-            SchoolTimetableEditor(memberId: member.id),
-          ],
-          const SizedBox(height: ZadSpacing.xl),
-          _SheetSection(
-            icon: ZadIcons.selected,
-            color: ZadWorldColors.family,
-            title: 'المهام المنجزة (${done.length})',
-            empty: 'لا توجد مهام منجزة بعد',
-            chores: done,
-            currency: currency,
-            showFinancials: showFinancials,
-          ),
-          const SizedBox(height: ZadSpacing.lg),
-          _SheetSection(
-            icon: ZadIcons.chore,
-            color: ZadColors.mustardOchre,
-            title: 'المهام القادمة (${upcoming.length})',
-            empty: 'لا توجد مهام قادمة',
-            chores: upcoming,
-            currency: currency,
-            showFinancials: showFinancials,
-          ),
-          if (trees.isNotEmpty) ...<Widget>[
-            const SizedBox(height: ZadSpacing.lg),
-            Row(
-              children: <Widget>[
-                const Icon(ZadIcons.tree, size: 18, color: ZadColors.green600),
-                const SizedBox(width: 6),
-                Text(
-                  'أشجار التسبيحة (${trees.length})',
-                  style: ZadType.titleSmall,
-                ),
-              ],
-            ),
-            const SizedBox(height: ZadSpacing.sm),
-            SizedBox(
-              height: 100,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: trees.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(width: ZadSpacing.sm),
-                itemBuilder: (_, i) => Container(
-                  padding: const EdgeInsets.all(ZadSpacing.md),
-                  decoration: BoxDecoration(
-                    color: ZadColors.mint100.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(12),
+              if (viewerIsAdmin || isMe)
+                IconButton(
+                  key: const ValueKey<String>('member-sheet-edit-name'),
+                  tooltip: 'تعديل الاسم',
+                  constraints: const BoxConstraints(
+                    minWidth: 44,
+                    minHeight: 44,
                   ),
-                  child: Column(
+                  onPressed: () => unawaited(_editName(context, rawName)),
+                  icon: const Icon(ZadIcons.edit, size: 20),
+                ),
+            ],
+          ),
+          if (roster != null) ...<Widget>[
+            const SizedBox(height: ZadSpacing.md),
+            RosterStatusChips(member: roster, now: now),
+          ],
+          if (showFinancials)
+            MemberCard(
+              icon: ZadIcons.wallet,
+              title: 'الفلوس',
+              color: ZadColors.mustardOchre,
+              children: <Widget>[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: <Widget>[
+                    _StatItem(
+                      label: 'الرصيد',
+                      value: familyMoney(member.balance, currency),
+                    ),
+                    _StatItem(
+                      label: 'الهدف',
+                      value: member.savingsGoal > 0
+                          ? familyMoney(member.savingsGoal, currency)
+                          : '---',
+                    ),
+                  ],
+                ),
+                if (hid != null)
+                  MemberViewSections(
+                    memberId: hid,
+                    group: MemberViewGroup.money,
+                    card: false,
+                  ),
+                if (isChild && viewerIsAdmin) ...<Widget>[
+                  const SizedBox(height: ZadSpacing.lg),
+                  Row(
                     children: <Widget>[
-                      Text(
-                        trees[i].stageEmoji,
-                        style: const TextStyle(fontSize: 28),
+                      Icon(
+                        ZadIcons.wallet,
+                        size: 18,
+                        color: ZadColors.mustardOchre,
                       ),
-                      Text(trees[i].name, style: ZadType.labelSmall),
-                      Text(
-                        '${trees[i].score}',
-                        style: ZadType.labelLarge.copyWith(
-                          color: ZadWorldColors.family,
+                      const SizedBox(width: 6),
+                      const Expanded(
+                        child: Text('حد الإنفاق', style: ZadType.titleSmall),
+                      ),
+                      TextButton(
+                        onPressed: () => unawaited(
+                          showSpendLimitDialog(context, ref, member),
                         ),
+                        child: const Text('تعديل'),
                       ),
                     ],
                   ),
-                ),
-              ),
+                  SpendLimitBar(
+                    label: 'اليومي',
+                    spent: approvedSpendSince(
+                      life.messages,
+                      member.id,
+                      now.subtract(const Duration(days: 1)),
+                    ),
+                    limit: member.dailyLimit,
+                    currency: currency,
+                  ),
+                  const SizedBox(height: ZadSpacing.sm),
+                  SpendLimitBar(
+                    label: 'الأسبوعي',
+                    spent: approvedSpendSince(
+                      life.messages,
+                      member.id,
+                      now.subtract(const Duration(days: 7)),
+                    ),
+                    limit: member.weeklyLimit,
+                    currency: currency,
+                  ),
+                ],
+              ],
+            )
+          else if (hid != null)
+            MemberViewSections(
+              memberId: hid,
+              group: MemberViewGroup.money,
+            ),
+          if (hid != null) ...<Widget>[
+            MemberViewSections(
+              memberId: hid,
+              group: MemberViewGroup.health,
+              missedDoses: roster?.missedDoses,
+            ),
+            MemberViewSections(
+              memberId: hid,
+              group: MemberViewGroup.home,
             ),
           ],
-          if (showFinancials &&
-              member.role == FamilyRole.child &&
-              viewerIsAdmin) ...<Widget>[
-            const SizedBox(height: ZadSpacing.lg),
-            Row(
+          if (viewerIsAdult && !isMe)
+            MemberCard(
+              icon: ZadIcons.location,
+              title: 'المكان',
               children: <Widget>[
-                Icon(ZadIcons.wallet, size: 18, color: ZadColors.mustardOchre),
-                const SizedBox(width: 6),
-                const Expanded(
-                  child: Text('حد الإنفاق', style: ZadType.titleSmall),
-                ),
-                TextButton(
-                  onPressed: () =>
-                      unawaited(showSpendLimitDialog(context, ref, member)),
-                  child: const Text('تعديل'),
+                MemberFollowSection(
+                  ownerId: member.userId,
+                  currency: currency,
+                  followsAutomatically: viewerIsAdmin && isChild,
                 ),
               ],
             ),
-            SpendLimitBar(
-              label: 'اليومي',
-              spent: approvedSpendSince(
-                life.messages,
-                member.id,
-                now.subtract(const Duration(days: 1)),
+          MemberCard(
+            icon: ZadIcons.chore,
+            title: 'المهام',
+            children: <Widget>[
+              _SheetSection(
+                icon: ZadIcons.selected,
+                color: ZadWorldColors.family,
+                title: 'المهام المنجزة (${done.length})',
+                empty: 'لا توجد مهام منجزة بعد',
+                chores: done,
+                currency: currency,
+                showFinancials: showFinancials,
               ),
-              limit: member.dailyLimit,
-              currency: currency,
-            ),
-            const SizedBox(height: ZadSpacing.sm),
-            SpendLimitBar(
-              label: 'الأسبوعي',
-              spent: approvedSpendSince(
-                life.messages,
-                member.id,
-                now.subtract(const Duration(days: 7)),
+              const SizedBox(height: ZadSpacing.lg),
+              _SheetSection(
+                icon: ZadIcons.chore,
+                color: ZadColors.mustardOchre,
+                title: 'المهام القادمة (${upcoming.length})',
+                empty: 'لا توجد مهام قادمة',
+                chores: upcoming,
+                currency: currency,
+                showFinancials: showFinancials,
               ),
-              limit: member.weeklyLimit,
-              currency: currency,
+              if (trees.isNotEmpty) ...<Widget>[
+              const SizedBox(height: ZadSpacing.lg),
+              Row(
+                children: <Widget>[
+                  const Icon(
+                    ZadIcons.tree,
+                    size: 18,
+                    color: ZadColors.green600,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'أشجار التسبيحة (${trees.length})',
+                    style: ZadType.titleSmall,
+                  ),
+                ],
+              ),
+              const SizedBox(height: ZadSpacing.sm),
+              SizedBox(
+                height: 100,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: trees.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(width: ZadSpacing.sm),
+                  itemBuilder: (_, i) => Container(
+                    padding: const EdgeInsets.all(ZadSpacing.md),
+                    decoration: BoxDecoration(
+                      color: ZadColors.mint100.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      children: <Widget>[
+                        Text(
+                          trees[i].stageEmoji,
+                          style: const TextStyle(fontSize: 28),
+                        ),
+                        Text(trees[i].name, style: ZadType.labelSmall),
+                        Text(
+                          '${trees[i].score}',
+                          style: ZadType.labelLarge.copyWith(
+                            color: ZadWorldColors.family,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              ],
+            ],
+          ),
+          if (viewerIsAdmin && isChild)
+            MemberCard(
+              icon: ZadIcons.selected,
+              title: 'المدرسة',
+              children: <Widget>[SchoolTimetableEditor(memberId: member.id)],
             ),
-          ],
+          if (hid != null)
+            MemberViewSections(
+              memberId: hid,
+              group: MemberViewGroup.actions,
+            ),
           if (viewerIsAdmin && !isMe) ...<Widget>[
             const SizedBox(height: ZadSpacing.xl),
             const Divider(color: ZadColors.hairline),
