@@ -42,6 +42,7 @@ import 'package:zad/features/places/presentation/places_orbit.dart';
 import 'package:zad/features/places/presentation/places_world_scene.dart';
 import 'package:zad/features/places/presentation/street_alerts_section.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
+import 'package:zad/shared/nearby/data/location_source.dart';
 import 'package:zad/shared/places/presentation/location_disclosure.dart';
 import 'package:zad/shared/worlds/art/art.dart';
 import 'package:zad/shared/worlds/world_card.dart';
@@ -103,6 +104,7 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
   late List<PlaceReminder> _reminders = widget.seedReminders;
   late List<PlaceVisit> _visits = widget.seedVisits;
   bool _loading = true;
+  bool _visitsFailed = false;
 
   DateTime _local(DateTime utc) {
     final zone = tz.getLocation(ref.read(accountTimeZoneProvider));
@@ -122,6 +124,7 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
     final userId = client.auth.currentUser?.id;
     var reminders = _reminders;
     var visits = _visits;
+    var visitsFailed = false;
     final cache = ref.read(screenCacheProvider);
     // Last time's rows first; the server's answer replaces them.
     if (_loading) {
@@ -167,10 +170,12 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
         visits = <PlaceVisit>[for (final r in rows) ?placeVisitFromJson(r)];
       } on Object catch (e) {
         debugPrint('place visits read failed: $e');
+        visitsFailed = true;
       }
     }
     if (!mounted) return;
     setState(() {
+      _visitsFailed = visitsFailed;
       _reminders = reminders;
       _visits = visits;
       _loading = false;
@@ -327,7 +332,18 @@ class _MyPlacesState extends ConsumerState<MyPlacesSection> {
                   child: _Section(
                     art: ZadIconArt.store,
                     title: 'خروجاتك',
-                    child: _visits.isEmpty
+                    // A read that failed is not «no outings».
+                    child: _visits.isEmpty && _visitsFailed
+                        ? ZadEmptyState(
+                            icon: Icons.cloud_off,
+                            title: l.placesOutingsFailed,
+                            message: l.placesOutingsFailedBody,
+                            action: FilledButton(
+                              onPressed: () => unawaited(_load()),
+                              child: Text(l.placesRetry),
+                            ),
+                          )
+                        : _visits.isEmpty
                         ? const _NoOutings()
                         : Column(
                             children: <Widget>[
@@ -376,31 +392,59 @@ class _NoOutings extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(streetAlertsControllerProvider);
-    final isOn = view.status == StreetAlertsStatus.on;
+    final l = context.l10n;
+    final controller = ref.read(streetAlertsControllerProvider.notifier);
+    Future<bool> consent(LocationUse use) async =>
+        context.mounted && await discloseLocation(context, use);
+    Widget button(String label, Future<void> Function() press) => FilledButton(
+      onPressed: view.busy ? null : () => unawaited(press()),
+      style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+      child: Text(label),
+    );
+    // Why nothing is recorded yet, and the one tap that fixes it.
+    final (String message, Widget? action) = switch (view.status) {
+      StreetAlertsStatus.on when view.homeLearned => (
+        l.placesOutingsWaiting,
+        null,
+      ),
+      StreetAlertsStatus.on => (
+        l.placesNeedHome,
+        button(l.placesSetHome, () async {
+          final messenger = ScaffoldMessenger.of(context);
+          final failed = l.placesSetHomeFailed;
+          if (!await controller.setHomeHere()) {
+            messenger.showSnackBar(SnackBar(content: Text(failed)));
+          }
+        }),
+      ),
+      StreetAlertsStatus.needsAlways => (
+        l.placesNeedAlways,
+        button(
+          l.placesOpenSettings,
+          () => controller.openSettings(consent: consent),
+        ),
+      ),
+      StreetAlertsStatus.needsLocation => (
+        l.placesNeedLocation,
+        button(
+          l.placesOpenSettings,
+          () => controller.openSettings(consent: consent),
+        ),
+      ),
+      StreetAlertsStatus.unavailable => (l.placesOutingsOff, null),
+      _ => (
+        l.placesOutingsOff,
+        button(
+          l.placesOutingsTurnOn,
+          () => controller.turnOn(consent: consent),
+        ),
+      ),
+    };
     return ZadEmptyState(
       icon: Icons.directions_walk,
       title: 'مفيش خروجات متسجّلة',
-      message: isOn
-          ? context.l10n.placesOutingsWaiting
-          : 'لما تفعّل تنبيهات الشارع، زاد يعرف إمتى خرجت ورجعت وصرفت '
-                'كام — من غير ما مكان بيتك يسيب موبايلك.',
-      action: isOn || view.status == StreetAlertsStatus.unavailable
-          ? null
-          : FilledButton(
-              onPressed: view.busy
-                  ? null
-                  : () => unawaited(
-                      ref
-                          .read(streetAlertsControllerProvider.notifier)
-                          .turnOn(
-                            consent: (use) async =>
-                                context.mounted &&
-                                await discloseLocation(context, use),
-                          ),
-                    ),
-              style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
-              child: Text(context.l10n.placesOutingsTurnOn),
-            ),
+      message: message,
+      action: action,
     );
   }
 }

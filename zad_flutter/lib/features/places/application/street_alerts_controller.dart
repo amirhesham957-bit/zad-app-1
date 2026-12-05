@@ -121,17 +121,7 @@ class StreetAlertsController extends Notifier<StreetAlertsView> {
         return _settle(StreetAlertsStatus.needsAlways);
       }
     }
-    var fix = await source.current();
-    if (fix == null) {
-      // Only a recent last fix stands in; an old one would put the fences
-      // round the wrong place.
-      final last = await source.lastKnown();
-      if (last != null &&
-          ref.read(nowProvider)().toUtc().difference(last.takenAt) <=
-              kLastKnownFor) {
-        fix = last;
-      }
-    }
+    final fix = await _fix();
     if (fix == null) return _settle(StreetAlertsStatus.noFix);
     try {
       await engine.enable(at: fix.at, zone: ref.read(accountTimeZoneProvider));
@@ -140,6 +130,46 @@ class StreetAlertsController extends Notifier<StreetAlertsView> {
       return _settle(StreetAlertsStatus.failed);
     }
     await reload();
+  }
+
+  /// Where the phone is now: a fresh fix, else a recent last one. An old one
+  /// would put the fences round the wrong place.
+  Future<Fix?> _fix() async {
+    final source = ref.read(locationSourceProvider);
+    final fresh = await source.current();
+    if (fresh != null) return fresh;
+    final last = await source.lastKnown();
+    if (last != null &&
+        ref.read(nowProvider)().toUtc().difference(last.takenAt) <=
+            kLastKnownFor) {
+      return last;
+    }
+    return null;
+  }
+
+  /// «ده بيتي»: home is where the phone is now. False when there is no
+  /// position or Android refused the fences; nothing is changed then.
+  Future<bool> setHomeHere() async {
+    final engine = ref.read(placeEngineProvider);
+    if (engine == null || state.busy) return false;
+    state = StreetAlertsView(
+      status: state.status,
+      busy: true,
+      homeLearned: state.homeLearned,
+      commuteOn: state.commuteOn,
+    );
+    var saved = false;
+    try {
+      final fix = await _fix();
+      if (fix != null) {
+        await engine.setHome(fix.at);
+        saved = true;
+      }
+    } on Object catch (e) {
+      debugPrint('[places] set home failed: $e');
+    }
+    if (ref.mounted) await reload();
+    return saved;
   }
 
   /// Off.

@@ -315,6 +315,14 @@ class PlaceEngine {
     return current;
   }
 
+  /// The customer says [at] is home, instead of waiting two nights to learn
+  /// it. It stays on the phone like a learned one, and the nights may later
+  /// move it to where the phone really sleeps.
+  Future<void> setHome(GeoPoint at) async {
+    final state = (await this.state()).copyWith(home: at, clearLeftAt: true);
+    await refresh(at, state: state);
+  }
+
   /// Deals with every stored event, oldest first.
   Future<void> handlePending() async {
     var state = await this.state();

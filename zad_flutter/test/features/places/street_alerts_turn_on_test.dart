@@ -20,6 +20,11 @@ class _Engine implements PlaceEngine {
   Future<void> enable({required GeoPoint at, required String zone}) async =>
       enabledAt.add(at);
 
+  final List<GeoPoint> homes = <GeoPoint>[];
+
+  @override
+  Future<void> setHome(GeoPoint at) async => homes.add(at);
+
   @override
   Future<PlaceState> state() async => const PlaceState();
 
@@ -172,4 +177,17 @@ void main() {
     expect(always.asked, 0);
     expect(engine.enabledAt, isEmpty);
   });
+
+  test(
+    '«ده بيتي» saves a fresh position as home, and none without one',
+    () async {
+      final controller = c.read(streetAlertsControllerProvider.notifier);
+      expect(await controller.setHomeHere(), isFalse);
+      expect(engine.homes, isEmpty);
+
+      phone.fresh = (at: spot, takenAt: now);
+      expect(await controller.setHomeHere(), isTrue);
+      expect(engine.homes, <GeoPoint>[spot]);
+    },
+  );
 }

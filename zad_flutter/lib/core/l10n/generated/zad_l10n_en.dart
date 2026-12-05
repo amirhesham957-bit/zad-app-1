@@ -12528,4 +12528,39 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get presenceFailed => 'That didn\'t work, try again';
+
+  @override
+  String get placesNeedHome =>
+      'On, but Zad does not know where home is yet. If you are home now, tap “This is my home”, or let it learn over two nights. The place stays on your phone.';
+
+  @override
+  String get placesSetHome => 'This is my home';
+
+  @override
+  String get placesSetHomeFailed =>
+      'Could not get your position now. Try again.';
+
+  @override
+  String get placesNeedAlways =>
+      '“Allow all the time” is missing in location settings; without it no outing is recorded while the app is closed.';
+
+  @override
+  String get placesNeedLocation => 'Location is off or refused on your phone.';
+
+  @override
+  String get placesOpenSettings => 'Open settings';
+
+  @override
+  String get placesOutingsOff =>
+      'With street alerts on, Zad knows when you left, came back and what you spent — without your home’s place leaving your phone.';
+
+  @override
+  String get placesOutingsFailed => 'Could not read your outings';
+
+  @override
+  String get placesRetry => 'Try again';
+
+  @override
+  String get placesOutingsFailedBody =>
+      'Your outings are there, the connection did not bring them.';
 }

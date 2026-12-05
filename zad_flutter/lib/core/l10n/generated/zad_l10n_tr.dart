@@ -12475,4 +12475,39 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get presenceFailed => 'Olmadı, tekrar dene';
+
+  @override
+  String get placesNeedHome =>
+      'Açık, ama Zad evin yerini henüz bilmiyor. Şu an evdeysen “Burası evim”e dokun ya da iki gecede öğrensin. Konum telefonunda kalır.';
+
+  @override
+  String get placesSetHome => 'Burası evim';
+
+  @override
+  String get placesSetHomeFailed => 'Konumun şu an alınamadı. Tekrar dene.';
+
+  @override
+  String get placesNeedAlways =>
+      'Konum ayarlarında “Her zaman izin ver” eksik; onsuz uygulama kapalıyken çıkış kaydedilmez.';
+
+  @override
+  String get placesNeedLocation =>
+      'Telefonunda konum kapalı ya da reddedilmiş.';
+
+  @override
+  String get placesOpenSettings => 'Ayarları aç';
+
+  @override
+  String get placesOutingsOff =>
+      'Sokak uyarıları açıkken Zad ne zaman çıkıp döndüğünü ve ne harcadığını bilir; evinin yeri telefonundan çıkmaz.';
+
+  @override
+  String get placesOutingsFailed => 'Çıkışların okunamadı';
+
+  @override
+  String get placesRetry => 'Tekrar dene';
+
+  @override
+  String get placesOutingsFailedBody =>
+      'Çıkışların duruyor, bağlantı getiremedi.';
 }

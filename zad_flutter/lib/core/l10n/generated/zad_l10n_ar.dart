@@ -12331,6 +12331,39 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get presenceFailed => 'معرفتش أعمل ده، جرّب تاني';
+
+  @override
+  String get placesNeedHome =>
+      'شغال، بس زاد لسه مايعرفش بيتك فين. لو إنت في البيت دلوقتي دوس «ده بيتي»، أو سيبه يعرفه في ليلتين. المكان بيفضل على موبايلك.';
+
+  @override
+  String get placesSetHome => 'ده بيتي';
+
+  @override
+  String get placesSetHomeFailed => 'ماقدرتش أحدد مكانك دلوقتي. جرّب تاني.';
+
+  @override
+  String get placesNeedAlways =>
+      'ناقص «السماح طول الوقت» من إعدادات الموقع، ومن غيره مفيش خروجة هتتسجل والتطبيق مقفول.';
+
+  @override
+  String get placesNeedLocation => 'الموقع مقفول أو مرفوض على موبايلك.';
+
+  @override
+  String get placesOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get placesOutingsOff =>
+      'لما تفعّل تنبيهات الشارع، زاد يعرف إمتى خرجت ورجعت وصرفت كام — من غير ما مكان بيتك يسيب موبايلك.';
+
+  @override
+  String get placesOutingsFailed => 'ماقدرتش أقرا خروجاتك';
+
+  @override
+  String get placesRetry => 'جرّب تاني';
+
+  @override
+  String get placesOutingsFailedBody => 'خروجاتك موجودة، بس الاتصال ماجابهاش.';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -18359,4 +18392,22 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get presenceFailed => 'ما قدرت أسويها، جرّب مرة ثانية';
+
+  @override
+  String get placesNeedHome =>
+      'شغّال، بس زاد ما يعرف وين بيتك للحين. إذا كنت في البيت الحين اضغط «هذا بيتي»، أو خلّه يعرفه خلال ليلتين. المكان يبقى على جوالك.';
+
+  @override
+  String get placesSetHome => 'هذا بيتي';
+
+  @override
+  String get placesSetHomeFailed => 'ما قدرت أحدد مكانك الحين. جرّب مرة ثانية.';
+
+  @override
+  String get placesNeedAlways =>
+      'ناقص «السماح طوال الوقت» من إعدادات الموقع، وبدونه ما تتسجل أي طلعة والتطبيق مقفل.';
+
+  @override
+  String get placesOutingsOff =>
+      'إذا فعّلت تنبيهات الشارع، زاد يعرف متى طلعت ورجعت وكم صرفت، من غير ما يطلع مكان بيتك من جوالك.';
 }
