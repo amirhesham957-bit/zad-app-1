@@ -1833,5 +1833,6 @@
   "hcBadgeHypertension": "ضغط",
   "hcBadgeAllergy": "حساسية أكل",
   "hcBadgePregnancy": "حمل",
-  "hcMenuSubtitle": "اللي ياخذه زاد في حسابه بالأكل"
+  "hcMenuSubtitle": "اللي ياخذه زاد في حسابه بالأكل",
+  "homeDealsPaidHome": "البيت دفع {price} في {name}"
 }

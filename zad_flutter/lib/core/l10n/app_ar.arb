@@ -10062,5 +10062,7 @@
   "hcBadgePregnancy": "حمل",
   "@hcBadgePregnancy": {"description": "Health context badge and menu."},
   "hcMenuSubtitle": "اللي زاد ياخده في حسابه في الأكل",
-  "@hcMenuSubtitle": {"description": "Health context badge and menu."}
+  "@hcMenuSubtitle": {"description": "Health context badge and menu."},
+  "homeDealsPaidHome": "البيت دفع {price} في {name}",
+  "@homeDealsPaidHome": {"description": "What someone in the household last paid.", "placeholders": {"price": {"type": "String"}, "name": {"type": "String"}}}
 }

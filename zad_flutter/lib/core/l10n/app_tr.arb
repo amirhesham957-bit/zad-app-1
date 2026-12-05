@@ -3480,5 +3480,6 @@
   "hcBadgeHypertension": "Tansiyon",
   "hcBadgeAllergy": "Gıda alerjisi",
   "hcBadgePregnancy": "Hamilelik",
-  "hcMenuSubtitle": "Zad’ın yemekte dikkate aldıkları"
+  "hcMenuSubtitle": "Zad’ın yemekte dikkate aldıkları",
+  "homeDealsPaidHome": "Evde {name} için {price} ödendi"
 }

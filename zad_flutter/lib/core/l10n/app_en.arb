@@ -4895,5 +4895,6 @@
   "hcBadgeHypertension": "Blood pressure",
   "hcBadgeAllergy": "Food allergy",
   "hcBadgePregnancy": "Pregnancy",
-  "hcMenuSubtitle": "What Zad takes into account with food"
+  "hcMenuSubtitle": "What Zad takes into account with food",
+  "homeDealsPaidHome": "Your household paid {price} for {name}"
 }

@@ -14,6 +14,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:zad/core/data/edge_client.dart';
 import 'package:zad/core/data/local/screen_cache.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/components/zad_card.dart';
@@ -23,7 +25,9 @@ import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/nearby/data/deal_signal.dart';
+import 'package:zad/features/nearby/domain/home_deals.dart';
 import 'package:zad/features/nearby/domain/store_deals.dart';
+import 'package:zad/features/nearby/presentation/home_deals_carousel.dart';
 import 'package:zad/shared/ads/presentation/inline_ad.dart';
 import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/affiliate/data/affiliate_repository.dart';
@@ -66,6 +70,9 @@ class DealsView extends ConsumerStatefulWidget {
 
 class _DealsViewState extends ConsumerState<DealsView> {
   MyDeals _data = noDeals;
+
+  /// «you paid» per deal, in [_data]'s order; empty until it answers.
+  List<HomeDealPaid?> _paid = const <HomeDealPaid?>[];
   bool _loading = true;
   bool _failed = false;
 
@@ -103,9 +110,11 @@ class _DealsViewState extends ConsumerState<DealsView> {
       if (!mounted) return;
       setState(() {
         _data = myDealsFromJson(raw);
+        _paid = const <HomeDealPaid?>[];
         _loading = false;
         _failed = false;
       });
+      unawaited(_loadPaid(client, _data));
     } on Object catch (e) {
       debugPrint('deals read failed: $e');
       if (mounted) {
@@ -114,6 +123,37 @@ class _DealsViewState extends ConsumerState<DealsView> {
           _failed = _data.deals.isEmpty && _data.codes.isEmpty;
         });
       }
+    }
+  }
+
+  /// What was paid before for the same things; the list stands without it.
+  Future<void> _loadPaid(SupabaseClient client, MyDeals data) async {
+    if (data.deals.isEmpty) return;
+    try {
+      final answer = (await invokeEdge(
+        client,
+        'zad-brain',
+        body: <String, dynamic>{
+          'action': 'deals_paid',
+          'items': <Map<String, dynamic>>[
+            for (final d in data.deals)
+              <String, dynamic>{
+                'item': d.item,
+                'price': d.price,
+                'currency': d.currency,
+              },
+          ],
+        },
+      )).data;
+      final list = answer is Map ? answer['paid'] : null;
+      if (list is! List || !mounted || !identical(data, _data)) return;
+      setState(
+        () => _paid = <HomeDealPaid?>[
+          for (final p in list) homeDealPaidFromJson(p),
+        ],
+      );
+    } on Object catch (e) {
+      debugPrint('deals paid read failed: $e');
     }
   }
 
@@ -152,6 +192,7 @@ class _DealsViewState extends ConsumerState<DealsView> {
               deal: d,
               image: dealImage(d, catalogue),
               country: country,
+              paid: i < _paid.length ? _paid[i] : null,
             ),
             const SizedBox(height: ZadSpacing.sm),
             // Between cards, never inside one (owner 11/11).
@@ -176,7 +217,14 @@ class _DealsViewState extends ConsumerState<DealsView> {
 }
 
 class _DealCard extends ConsumerWidget {
-  const new({required this.deal, required this.image, required this.country});
+  const new({
+    required this.deal,
+    required this.image,
+    required this.country,
+    required this.paid,
+  });
+
+  final HomeDealPaid? paid;
 
   final StoreDeal deal;
   final String? image;
@@ -241,6 +289,13 @@ class _DealCard extends ConsumerWidget {
                 Text(deal.item, style: ZadType.titleSmall),
                 const SizedBox(height: ZadSpacing.xs),
                 Text(_priceLine(l, deal), style: ZadType.bodyMedium),
+                if (paid case final p?)
+                  Text(
+                    paidText(l, p),
+                    style: ZadType.labelSmall.copyWith(
+                      color: ZadColors.green700,
+                    ),
+                  ),
                 const SizedBox(height: ZadSpacing.xs),
                 Text(
                   _metaLine(l, deal.source, until: deal.until),

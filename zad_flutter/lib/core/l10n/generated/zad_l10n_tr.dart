@@ -12536,4 +12536,9 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'Zad’ın yemekte dikkate aldıkları';
+
+  @override
+  String homeDealsPaidHome(String price, String name) {
+    return 'Evde $name için $price ödendi';
+  }
 }

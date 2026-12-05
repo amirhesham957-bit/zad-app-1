@@ -20671,6 +20671,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اللي زاد ياخده في حسابه في الأكل'**
   String get hcMenuSubtitle;
+
+  /// What someone in the household last paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت دفع {price} في {name}'**
+  String homeDealsPaidHome(String price, String name);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

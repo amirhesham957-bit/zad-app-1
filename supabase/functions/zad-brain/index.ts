@@ -97,6 +97,7 @@ import { productNameKey } from "./productIdentity.ts";
 import { dealCodeRows } from "./dealCodes.ts";
 import { loadHomeDeals, loadSeasonDigest, ownOffersOpenedBy } from "./seasonDigest.ts";
 import { findChatDeals } from "./chatDeals.ts";
+import { paidForDeals } from "./ownPurchasePrice.ts";
 import { declinedNow, dropRepeatSearchOffer, loadDeclined, offeredIn, rememberDeclined } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
@@ -5149,6 +5150,16 @@ async function handleRequest(req: Request): Promise<Response> {
       }
       const result = await loadHomeDeals(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), dealsUserId);
       return new Response(JSON.stringify({ ok: true, ...result }), { headers: CORS_HEADERS });
+    }
+
+    // بند ٤٩: «دفعت كذا» على تبويب العروض. الهوية من JWT بس، ومن غير موديل.
+    if (body.action === "deals_paid") {
+      const paidUserId = await resolveRequestUserId(req, body);
+      if (!paidUserId) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      const paid = await paidForDeals(createClient(SUPABASE_URL, SERVICE_ROLE_KEY), paidUserId, body.items);
+      return new Response(JSON.stringify({ ok: true, paid }), { headers: CORS_HEADERS });
     }
 
     // ٢.٨: العميل ردّ على كارت حدث حياة (الموبايل). الهوية من JWT بس.

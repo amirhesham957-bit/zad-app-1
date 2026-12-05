@@ -12590,4 +12590,9 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'What Zad takes into account with food';
+
+  @override
+  String homeDealsPaidHome(String price, String name) {
+    return 'Your household paid $price for $name';
+  }
 }
