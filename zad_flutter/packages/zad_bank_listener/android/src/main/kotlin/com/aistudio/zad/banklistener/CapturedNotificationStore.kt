@@ -124,6 +124,12 @@ internal class CapturedNotificationStore private constructor(context: Context) :
         )
     }
 
+    /** بند ٦٠: حساب طفل، الصندوق والمرفوض بيتفضّوا. */
+    fun clear() {
+        writableDatabase.delete(TABLE, null, null)
+        writableDatabase.delete(REJECTED, null, null)
+    }
+
     /** يركن رفض واحد. سجل تشخيص مش أرشيف، فالأقدم بيتشال فوق [MAX_REJECTED]. */
     fun insertRejected(source: String, reason: String, rawText: String, at: Long) {
         val db = writableDatabase

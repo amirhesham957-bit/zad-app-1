@@ -13,8 +13,10 @@ import 'package:zad/core/l10n/generated/zad_l10n.dart';
 import 'package:zad/features/home/presentation/zad_status_card.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/nearby/data/location_source.dart';
+import 'package:zad_bank_listener/zad_bank_listener.dart';
 
 import '../../support/fonts.dart';
 
@@ -72,6 +74,13 @@ final BankAccessState _stalled = BankAccessState(
   checkedAt: _now,
 );
 
+/// No listener plugin: its platform channel would never answer here, so every
+/// call fails at once and the app-choice row is left out.
+class _NoPlugin implements ZadBankListener {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _Prefs implements AlertPrefs {
   @override
   bool isEnabled(String key) => false;
@@ -92,6 +101,7 @@ Widget _app({
     bankAccessControllerProvider.overrideWith(() => _Bank(bank)),
     locationSourceProvider.overrideWithValue(phone),
     batteryUnrestrictedProvider.overrideWithValue(() async => battery),
+    bankListenerProvider.overrideWithValue(_NoPlugin()),
   ],
   child: MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -229,6 +239,7 @@ void main() {
         ),
         batteryUnrestrictedProvider.overrideWithValue(() async => true),
         alertPrefsProvider.overrideWithValue(_Prefs()),
+        bankListenerProvider.overrideWithValue(_NoPlugin()),
       ],
       child: MaterialApp(
         theme: ZadTheme.light(),

@@ -59,13 +59,16 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('silent: egyptian, Saudi override, english', (tester) async {
+  testWidgets('silent: waiting, not a fault, in each language', (tester) async {
     await _pump(tester, BankPhase.silent);
-    expect(find.textContaining('مفيش حاجة وصلتني'), findsOneWidget);
+    expect(find.textContaining('في انتظار أول إشعار'), findsOneWidget);
     await _pump(tester, BankPhase.silent, locale: const Locale('ar', 'SA'));
-    expect(find.textContaining('ما وصلني شي'), findsOneWidget);
+    expect(find.textContaining('في انتظار أول إشعار'), findsOneWidget);
     await _pump(tester, BankPhase.silent, locale: const Locale('en'));
-    expect(find.textContaining('nothing reached me'), findsOneWidget);
+    expect(
+      find.textContaining('waiting for the first notification'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

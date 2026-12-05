@@ -100,6 +100,9 @@ class _FakeListener implements ZadBankListener {
 
   @override
   Stream<void> get captures => const Stream<void>.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 CapturedNotification _n(

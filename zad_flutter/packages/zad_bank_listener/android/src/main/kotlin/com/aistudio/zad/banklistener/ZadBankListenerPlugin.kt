@@ -90,6 +90,23 @@ class ZadBankListenerPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, Ac
                     result.success(null)
                 }
                 "takeRejected" -> result.success(store.takeRejected())
+                // بند ٦٠: اختيار العميل للتطبيقات اللي زاد يقرا منها.
+                "chosenApps" -> result.success(ReadingPrefs.chosen(context).toList())
+                "setChosenApps" -> {
+                    ReadingPrefs.setChosen(context, call.argument<List<String>>("packages").orEmpty())
+                    result.success(null)
+                }
+                "seenApps" -> result.success(ReadingPrefs.seen(context))
+                "installedApps" -> result.success(
+                    ReadingPrefs.installed(context, call.argument<List<String>>("packages").orEmpty()),
+                )
+                "setChildAccount" -> {
+                    val child = call.argument<Boolean>("child") ?: false
+                    ReadingPrefs.setChildAccount(context, child)
+                    // اللي اتلقط قبل ما نعرف إنه حساب طفل مابيتبعتش.
+                    if (child) store.clear()
+                    result.success(null)
+                }
                 // إيقاع النوم (الشريحة ٣٧): اللحظات بتتقري هنا وبتتحسب في Dart؛ ومسحها لما العميل يقفل التعلّم.
                 "screenEvents" -> result.success(ScreenEvents.read(context))
                 "setScreenEventsEnabled" -> {

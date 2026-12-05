@@ -483,9 +483,9 @@ class _BankChannelRows extends ConsumerWidget {
         'مش مسموح — زاد مش بيشوف رسايل البنك',
       ),
       BankAccessHealth.grantedButSilent => (
-        ZadIcons.failed,
-        ZadColors.terracottaRust,
-        'مسموح، بس لسه مفيش حاجة وصلت',
+        ZadIcons.synced,
+        ZadColors.green600,
+        context.l10n.bankWaitingFirst,
       ),
       BankAccessHealth.stalled => (
         ZadIcons.failed,
@@ -531,18 +531,21 @@ class _BankChannelRows extends ConsumerWidget {
           'بيكتب حاجة.',
           style: ZadType.labelSmall.copyWith(color: ZadColors.inkMuted),
         ),
-        const SizedBox(height: ZadSpacing.md),
-        // Always offered, even when the channel is flowing: the system screen
-        // is also where the customer goes to turn it *off*, and a settings
-        // screen that hides that is making the decision for them.
-        FilledButton(
-          onPressed: state.granted
-              ? controller.openSettings
-              : () => unawaited(ZadScreens.showBankAccessGuide(context)),
-          child: Text(
-            state.granted ? 'افتح إعدادات النظام' : 'فعّلها خطوة بخطوة',
+        // Waiting for the first message is not something to go and fix.
+        if (state.health != BankAccessHealth.grantedButSilent) ...<Widget>[
+          const SizedBox(height: ZadSpacing.md),
+          // Always offered, even when the channel is flowing: the system screen
+          // is also where the customer goes to turn it *off*, and a settings
+          // screen that hides that is making the decision for them.
+          FilledButton(
+            onPressed: state.granted
+                ? controller.openSettings
+                : () => unawaited(ZadScreens.showBankAccessGuide(context)),
+            child: Text(
+              state.granted ? 'افتح إعدادات النظام' : 'فعّلها خطوة بخطوة',
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

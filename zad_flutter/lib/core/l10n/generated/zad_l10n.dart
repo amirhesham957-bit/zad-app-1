@@ -14113,7 +14113,7 @@ abstract class ZadL10n {
   /// Bank scene: granted, but nothing was ever captured.
   ///
   /// In ar, this message translates to:
-  /// **'الإذن شغال بس مفيش حاجة وصلتني. جرّب تعيد التفعيل.'**
+  /// **'مفعّل • في انتظار أول إشعار.'**
   String get bankSceneSilent;
 
   /// Bank scene: the listener stopped receiving.
@@ -16733,7 +16733,7 @@ abstract class ZadL10n {
   /// No description provided for @bankDiscloseBody.
   ///
   /// In ar, this message translates to:
-  /// **'إذن «قراءة الإشعارات» بيخلي زاد يشوف إشعارات موبايلك كلها، حتى والتطبيق مقفول. زاد بيفحصها على الموبايل عشان يسجّل مصروفك ويفكّرك باللي يخصك.\n\nاللي بيتبعت لسيرفر زاد (العنوان والنص): إشعارات البنك والمحفظة، وأي إشعار فيه مبلغ حتى لو من تطبيق رسايل، وعروض تطبيقات التسوق والتوصيل، وإشعارات المواعيد والمصالح الحكومية والنتايج (ومنها نتايج التحاليل) والشحنات. وبتتحفظ منه نسخة متغطي فيها أرقام الحسابات والكروت لحد ما تمسح حسابك.\n\nمين بيوصله: سيرفر زاد، والمساعد الذكي (Google Gemini أو Groq) عشان يفهمه، وتيليجرام لو رابطه. مش بنبيعه ولا بنستخدمه في الإعلانات. أكواد التأكيد (OTP) بيتجاهلها.\n\nتقدر تقفل الإذن من إعدادات الموبايل في أي وقت.'**
+  /// **'إذن «قراءة الإشعارات» بيخلي زاد يشوف إشعارات موبايلك كلها، حتى والتطبيق مقفول. زاد بياخد على الموبايل نص إشعارات تطبيق الرسايل SMS والبنوك اللي يعرفها والتطبيقات اللي تختارها إنت بس، عشان يسجّل مصروفك ويفكّرك باللي يخصك. تطبيقات الشات والتطبيقات اللي ماخترتهاش مابياخدش نصها، وحساب الطفل مابيتقريلوش حاجة.\n\nاللي بيتبعت لسيرفر زاد (العنوان والنص): من اللي بيتقرا ده بس: إشعارات البنك والمحفظة، وأي إشعار فيه مبلغ حتى لو من تطبيق رسايل، وعروض تطبيقات التسوق والتوصيل، وإشعارات المواعيد والمصالح الحكومية والنتايج (ومنها نتايج التحاليل) والشحنات. وبتتحفظ منه نسخة متغطي فيها أرقام الحسابات والكروت لحد ما تمسح حسابك.\n\nمين بيوصله: سيرفر زاد، والمساعد الذكي (Google Gemini أو Groq) عشان يفهمه، وتيليجرام لو رابطه. مش بنبيعه ولا بنستخدمه في الإعلانات. أكواد التأكيد (OTP) بيتجاهلها.\n\nتقدر تقفل الإذن من إعدادات الموبايل في أي وقت.'**
   String get bankDiscloseBody;
 
   /// No description provided for @pharmacyNotMedical.
@@ -20480,6 +20480,150 @@ abstract class ZadL10n {
   /// **'كانت شغالة ووقفت. افتح زاد لو عاوزها ترجع.'**
   String get activationReminderBody;
 
+  /// No description provided for @zadStatusApps.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة تطبيقاتك'**
+  String get zadStatusApps;
+
+  /// No description provided for @zadStatusAppsOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد بيقرا من التطبيقات اللي اخترتها.'**
+  String get zadStatusAppsOk;
+
+  /// No description provided for @zadStatusAppsIdle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ولا تطبيق متختار. البنك ورسايل SMS ليهم صفهم فوق.'**
+  String get zadStatusAppsIdle;
+
+  /// No description provided for @zadStatusChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختار'**
+  String get zadStatusChoose;
+
+  /// No description provided for @appChoiceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد يقرا من إيه؟'**
+  String get appChoiceTitle;
+
+  /// No description provided for @appChoiceAskBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'زاد دلوقتي بيقرا إشعارات تطبيق الرسايل والبنوك اللي يعرفها بس. أي تطبيق تاني (توصيل، متاجر، أبشر، أو بنك مش من اللي يعرفهم) مابيتقريش غير لو اخترته.'**
+  String get appChoiceAskBody;
+
+  /// No description provided for @appChoiceAlways.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق الرسايل SMS والبنوك اللي زاد يعرفها بتتقري طول ما الإذن مفتوح. لو بنكك تطبيقه مابيسجلش، اختاره من تحت.'**
+  String get appChoiceAlways;
+
+  /// No description provided for @appChoiceOffByDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي تطبيق تاني مقفول لحد ما تفتحه. اسمه بس بيتحفظ على موبايلك عشان يتعرض لك هنا.'**
+  String get appChoiceOffByDefault;
+
+  /// No description provided for @appChoiceNeverChat.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيقات الشات زي واتساب وتليجرام مابتتقريش خالص، وأكواد التأكيد (OTP) مابتتبعتش.'**
+  String get appChoiceNeverChat;
+
+  /// No description provided for @appChoiceWhatIsSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرز على الموبايل: اللي فيه مبلغ أو عملية مرفوضة أو معلقة أو عرض أو موعد أو نتيجة أو شحنة أو ورقة حكومية، وأي رسالة من تطبيق بنك معروف حتى من غير مبلغ، بيتبعت لسيرفر زاد والمساعد الذكي (Google Gemini أو Groq)، وبتتحفظ منه نسخة متغطية الأرقام لحد ما تمسح حسابك.'**
+  String get appChoiceWhatIsSent;
+
+  /// No description provided for @appChoiceAbsher.
+  ///
+  /// In ar, this message translates to:
+  /// **'من تطبيق أبشر: النوع والتاريخ بس، من غير أرقام هوية أو لوحة أو كود.'**
+  String get appChoiceAbsher;
+
+  /// No description provided for @appChoiceChildNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب الطفل مابيتقريلوش أي إشعار.'**
+  String get appChoiceChildNothing;
+
+  /// No description provided for @appChoiceChild.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب الطفل مابيتقريلوش أي إشعار.'**
+  String get appChoiceChild;
+
+  /// No description provided for @appChoiceNeedsAccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج إذن قراءة الإشعارات عشان أي اختيار يشتغل.'**
+  String get appChoiceNeedsAccess;
+
+  /// No description provided for @appChoiceSuggested.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقترح من اللي عندك'**
+  String get appChoiceSuggested;
+
+  /// No description provided for @appChoiceOthers.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيقات بعتتلك إشعارات'**
+  String get appChoiceOthers;
+
+  /// No description provided for @appChoiceEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه مفيش تطبيقات تتعرض. أي تطبيق يبعت إشعار هيظهر هنا.'**
+  String get appChoiceEmpty;
+
+  /// No description provided for @bankDiscloseReads.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيتقري، حتى والتطبيق مقفول: إشعارات تطبيق الرسايل SMS، والبنوك اللي زاد يعرفها، والتطبيقات اللي تختارها بس.'**
+  String get bankDiscloseReads;
+
+  /// No description provided for @bankDiscloseSends.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي يخصك منها (مبلغ، عملية، عرض، موعد، شحنة) عنوانه ونصه بيتبعتوا لسيرفر زاد، والمساعد الذكي (Google Gemini أو Groq)، وتيليجرام لو رابطه.'**
+  String get bankDiscloseSends;
+
+  /// No description provided for @bankDiscloseWhy.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليه: عشان يسجّل مصروفك ويفكّرك باللي يخصك. مابنبيعوش ولا بنستخدمه في الإعلانات.'**
+  String get bankDiscloseWhy;
+
+  /// No description provided for @bankDiscloseOtp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكواد التأكيد (OTP) بيتجاهلها.'**
+  String get bankDiscloseOtp;
+
+  /// No description provided for @bankDiscloseOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقدر تقفله في أي وقت من إعدادات الموبايل.'**
+  String get bankDiscloseOff;
+
+  /// No description provided for @bankDiscloseMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل كاملة'**
+  String get bankDiscloseMore;
+
+  /// No description provided for @bankWaitingFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّل • في انتظار أول إشعار'**
+  String get bankWaitingFirst;
+
   /// Who is home card.
   ///
   /// In ar, this message translates to:
@@ -20569,6 +20713,12 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'معرفتش أعمل ده، جرّب تاني'**
   String get presenceFailed;
+
+  /// No description provided for @bankDiscloseTls.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك مشفّرة وهي في الطريق بمعيار الأمان العالمي (TLS).'**
+  String get bankDiscloseTls;
 
   /// Brain status card and map tabs.
   ///

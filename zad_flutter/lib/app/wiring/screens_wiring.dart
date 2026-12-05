@@ -12,6 +12,7 @@ import 'package:zad/features/alerts/data/notification_permission.dart';
 import 'package:zad/features/alerts/presentation/alerts_settings_section.dart';
 import 'package:zad/features/appointments/presentation/appointments_screen.dart';
 import 'package:zad/features/auth/presentation/sign_out_action.dart';
+import 'package:zad/features/bank/presentation/app_choice_screen.dart';
 import 'package:zad/features/bank/presentation/bank_access_guide_screen.dart';
 import 'package:zad/features/bank/presentation/stuck_notifications.dart';
 import 'package:zad/features/brain/presentation/agent_action_log_screen.dart';
@@ -99,6 +100,7 @@ void wireScreens() {
   ZadScreens.confirmAndSignOut = confirmAndSignOut;
   ZadScreens.showBankAccessGuide = showBankAccessGuide;
   ZadScreens.openBankReading = openBankReading;
+  ZadScreens.showAppChoice = showAppChoice;
   ZadScreens.turnOnStreetAlerts = turnOnStreetAlerts;
   ZadScreens.turnOffStreetAlerts = turnOffStreetAlerts;
   ZadScreens.showAgentActionLog = showAgentActionLog;

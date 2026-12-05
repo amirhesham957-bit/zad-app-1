@@ -103,9 +103,26 @@ class ZadNotificationListenerService : NotificationListenerService() {
     private fun capture(sbn: StatusBarNotification): Boolean {
         if (NotificationContent.isIgnored(sbn.packageName, applicationContext.packageName)) return false
         val extras = sbn.notification?.extras ?: return false
-        val (title, text) = NotificationContent.extract(extras)
+        // بند ٦٠: حساب الطفل مابيتقريلوش حاجة، والتطبيق اللي مش بنك ولا SMS ولا
+        // متختار مابيتاخدش نصه: اسمه بس بيتفتكر على الموبايل عشان يتعرض للاختيار.
+        if (ReadingPrefs.childAccount(applicationContext)) return false
+        val allowed = ReadingChoice.allowed(
+            sbn.packageName,
+            ReadingPrefs.defaultSmsApp(applicationContext),
+            ReadingPrefs.chosen(applicationContext),
+            childAccount = false,
+        )
+        if (!allowed) {
+            ReadingPrefs.rememberSeen(applicationContext, sbn.packageName, extras)
+            return false
+        }
+        var (title, text) = NotificationContent.extract(extras)
         // مفيش نص = مفيش رسالة (تقدّم تحميل، تشغيل صوت).
         if (title.isBlank() && text.isBlank()) return false
+        if (AbsherNotice.isAbsher(sbn.packageName)) {
+            text = AbsherNotice.reduce(title, text) ?: return false
+            title = AbsherNotice.TITLE
+        }
         store.insert(
             packageName = sbn.packageName,
             title = title,

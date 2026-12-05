@@ -7,6 +7,7 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zad/core/data/providers.dart';
 import 'package:zad/features/alerts/data/push_registrar.dart';
+import 'package:zad/features/bank/presentation/app_choice_screen.dart';
 import 'package:zad/features/brain/application/agent_actions_controller.dart';
 import 'package:zad/features/brain/application/brain_health_controller.dart';
 import 'package:zad/features/brain/application/knowledge_map_controller.dart';
@@ -14,6 +15,7 @@ import 'package:zad/features/obligations/application/obligations_controller.dart
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/auth/application/auth_controller.dart';
 import 'package:zad/shared/bank/data/device_send_key.dart';
+import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/brain/application/memory_controller.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/budget/application/category_budgets_controller.dart';
@@ -102,7 +104,19 @@ Future<void> _beforeSignOut(Ref ref) async {
       .then((_) {}, onError: (Object _) {});
 }
 
-Future<void> _afterSignOut(Ref ref) =>
-    // Kotlin's LocalAccountData: the next account on this phone starts with
-    // no kids-mode PIN and no hand-over mode.
-    KidsModeController.clearAccountState(ref.read(localStoreProvider).device);
+Future<void> _afterSignOut(Ref ref) async {
+  // Kotlin's LocalAccountData: the next account on this phone starts with
+  // no kids-mode PIN and no hand-over mode.
+  await KidsModeController.clearAccountState(
+    ref.read(localStoreProvider).device,
+  );
+  // Nor with the last one's choice of apps to read (item 60).
+  try {
+    await ref.read(localStoreProvider).device.delete(kAppChoiceAskedKey);
+    final listener = ref.read(bankListenerProvider);
+    await listener.setChosenApps(const <String>[]);
+    await listener.setChildAccount(child: false);
+  } on Object {
+    // No plugin (a test host).
+  }
+}

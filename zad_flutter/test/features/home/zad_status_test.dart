@@ -164,11 +164,12 @@ void main() {
       expect(row.alt, ZadStatusFix.pasteMessage);
     });
 
-    test('granted but silent is its own explained state', () {
+    test('granted and nothing yet: on, waiting, nothing to open', () {
       final silent = BankAccessState(granted: true, pending: 0, checkedAt: now);
       final row = zadStatusRows(ZadStatusReading(bank: silent)).single;
       expect(row.reason, ZadStatusReason.bankSilent);
-      expect(row.needsAttention, isTrue);
+      expect(row.level, ZadStatusLevel.ok);
+      expect(row.fix, isNull);
     });
 
     test('a brand-new account: bank reading is offered, nothing to fix', () {
@@ -282,6 +283,21 @@ void main() {
       expect(kinds, isEmpty);
     });
 
+    test('chosen apps: offered when none, stopped without access', () {
+      final none = row(
+        ZadStatusReading(bank: flowing, chosenApps: 0),
+        ZadStatusKind.apps,
+      )!;
+      expect(none.level, ZadStatusLevel.idle);
+      expect(none.canTurnOff, isFalse);
+      final stopped = row(
+        ZadStatusReading(bank: noAccess, chosenApps: 2),
+        ZadStatusKind.apps,
+      )!;
+      expect(stopped.reason, ZadStatusReason.appsNoAccess);
+      expect(stopped.canTurnOff, isTrue);
+    });
+
     test("a child: only the phone's own permissions", () {
       final kinds = zadStatusRows(
         ZadStatusReading(
@@ -292,6 +308,7 @@ void main() {
           backgroundGranted: true,
           streetsEnabled: false,
           sleepOn: false,
+          chosenApps: 1,
           child: true,
         ),
       ).map((x) => x.kind).toSet();

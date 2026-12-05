@@ -64,7 +64,7 @@ class BankScene extends StatelessWidget {
     };
     final mood = switch (phase) {
       BankPhase.notGranted => CompanionState.idle,
-      BankPhase.silent => CompanionState.focused,
+      BankPhase.silent => CompanionState.happy,
       BankPhase.stalled => CompanionState.sad,
       BankPhase.flowing => CompanionState.happy,
       BankPhase.guideStep => CompanionState.listening,

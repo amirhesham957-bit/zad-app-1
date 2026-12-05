@@ -13,6 +13,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/bank/presentation/bank_scene.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -43,13 +44,13 @@ class BankAccessCard extends ConsumerWidget {
             'تكتب حاجة. زاد بيقرا الإشعار بس — مش بيبعت ولا بيكتب رسايل.',
         'افتح الإعدادات',
       ),
+      // Granted and nothing yet is waiting, not a fault: nothing to open.
       BankAccessHealth.grantedButSilent => (
-        ZadIcons.failed,
-        ZadColors.terracottaRust,
-        'السماح مفعّل، بس مفيش حاجة وصلت',
-        'ساعات أندرويد بيوقف الخدمة بعد تحديث أو لما الذاكرة تضيق، والإذن '
-            'بيفضل شكله شغال. جرّب تعيد التفعيل من الإعدادات.',
-        'افتح الإعدادات',
+        ZadIcons.synced,
+        ZadColors.green600,
+        context.l10n.bankWaitingFirst,
+        '',
+        null,
       ),
       BankAccessHealth.stalled => (
         ZadIcons.failed,
@@ -101,21 +102,26 @@ class BankAccessCard extends ConsumerWidget {
                 ),
             ],
           ),
-          const SizedBox(height: ZadSpacing.md),
-          Text(
-            message,
-            style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
-          ),
+          if (message.isNotEmpty) ...<Widget>[
+            const SizedBox(height: ZadSpacing.md),
+            Text(
+              message,
+              style: ZadType.bodySmall.copyWith(color: ZadColors.inkMuted),
+            ),
+          ],
           const SizedBox(height: ZadSpacing.lg),
           Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: <Widget>[
-              Expanded(
-                child: FilledButton(
-                  onPressed: controller.openSettings,
-                  child: Text(action),
+              if (action != null) ...<Widget>[
+                Expanded(
+                  child: FilledButton(
+                    onPressed: controller.openSettings,
+                    child: Text(action),
+                  ),
                 ),
-              ),
-              const SizedBox(width: ZadSpacing.md),
+                const SizedBox(width: ZadSpacing.md),
+              ],
               // Re-checking after the user comes back from system settings is
               // the whole loop: the app cannot be told when the switch moves.
               IconButton(

@@ -19,10 +19,12 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/bank/presentation/bank_scene.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
 import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad_bank_listener/zad_bank_listener.dart';
 
 /// Opens the guide.
@@ -102,9 +104,17 @@ class _GuideState extends ConsumerState<BankAccessGuideScreen> {
           padding: const EdgeInsets.all(ZadSpacing.lg),
           children: <Widget>[
             BankScene(phase: granted ? BankPhase.flowing : BankPhase.guideStep),
-            if (granted)
-              const _Done()
-            else ...<Widget>[
+            if (granted) ...<Widget>[
+              const _Done(),
+              const SizedBox(height: ZadSpacing.md),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(44, 44),
+                ),
+                onPressed: () => unawaited(ZadScreens.showAppChoice(context)),
+                child: Text(context.l10n.appChoiceTitle),
+              ),
+            ] else ...<Widget>[
               const Text(
                 'زاد بيقرا إشعار البنك عشان يسجّل مصروفك لوحده. أندرويد '
                 'مابيسمحش لأي تطبيق يطلب الإذن ده، فلازم تفعّله بإيدك مرة '

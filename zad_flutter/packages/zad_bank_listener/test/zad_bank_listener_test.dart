@@ -189,6 +189,11 @@ void main() {
         'setScreenEventsEnabled',
         'recordRejected',
         'takeRejected',
+        'chosenApps',
+        'setChosenApps',
+        'seenApps',
+        'installedApps',
+        'setChildAccount',
       ]) {
         expect(
           source,

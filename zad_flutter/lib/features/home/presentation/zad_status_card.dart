@@ -30,6 +30,7 @@ import 'package:zad/features/home/presentation/paste_message_sheet.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/alerts/data/alert_prefs.dart';
 import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/bank/data/notification_drain.dart';
 import 'package:zad/shared/bank/presentation/bank_disclosure.dart';
 import 'package:zad/shared/kids/application/kids_mode_controller.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
@@ -140,6 +141,9 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
         ? await _try(() => ref.read(backgroundLocationProvider).granted())
         : null;
     final battery = await _try(() => ref.read(batteryUnrestrictedProvider)());
+    final apps = await _try(
+      () async => (await ref.read(bankListenerProvider).chosenApps()).length,
+    );
     if (!mounted) return;
     setState(() {
       _phone = _Phone(
@@ -150,6 +154,7 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
         battery: battery,
         streets: saved?.enabled,
         sleep: sleep,
+        apps: apps,
       );
     });
     unawaited(_remember());
@@ -175,6 +180,7 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
         batteryUnrestricted: phone.battery,
         streetsEnabled: phone.streets,
         sleepOn: phone.sleep,
+        chosenApps: phone.apps,
         child: child,
       ),
     );
@@ -247,6 +253,8 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
           await ZadScreens.turnOffStreetAlerts(ref);
         case ZadStatusKind.sleep:
           await ref.read(sleepSyncProvider).setEnabled(enabled: false);
+        case ZadStatusKind.apps:
+          await ref.read(bankListenerProvider).setChosenApps(const <String>[]);
         case ZadStatusKind.bank:
           await ref.read(bankAccessControllerProvider.notifier).openSettings();
           return;
@@ -319,6 +327,8 @@ class _ZadStatusCardState extends ConsumerState<ZadStatusCard> {
           await ref.read(batteryExemptionRequestProvider)();
         case ZadStatusFix.pasteMessage:
           if (mounted) await showPasteMessageSheet(context);
+        case ZadStatusFix.chooseApps:
+          if (mounted) await ZadScreens.showAppChoice(context);
         case ZadStatusFix.enableBank:
           if (mounted) await ZadScreens.openBankReading(context, ref);
         case ZadStatusFix.enableStreets:
@@ -443,6 +453,7 @@ class _Phone {
     required this.battery,
     required this.streets,
     required this.sleep,
+    required this.apps,
   });
 
   final bool? notifications;
@@ -452,6 +463,7 @@ class _Phone {
   final bool? battery;
   final bool? streets;
   final bool? sleep;
+  final int? apps;
 }
 
 Color _levelColour(ZadStatusLevel level) => switch (level) {
@@ -570,6 +582,9 @@ class _RowTile extends StatelessWidget {
     final l10n = context.l10n;
     final colour = _levelColour(row.level);
     final working = row.level == ZadStatusLevel.ok;
+    // The app choice stays editable while it works.
+    final offered = !working || row.kind == ZadStatusKind.apps;
+    final quiet = working || row.level == ZadStatusLevel.idle;
     final state = switch (row.level) {
       ZadStatusLevel.ok => l10n.zadStatusWorking,
       ZadStatusLevel.idle => l10n.zadStatusNotOn,
@@ -616,14 +631,14 @@ class _RowTile extends StatelessWidget {
                     color: working ? ZadColors.inkMuted : ZadColors.ink,
                   ),
                 ),
-                if ((!working && onFix != null) || onOff != null)
+                if ((offered && onFix != null) || onOff != null)
                   Padding(
                     padding: const EdgeInsets.only(top: ZadSpacing.xs),
                     child: Wrap(
                       spacing: ZadSpacing.sm,
                       children: <Widget>[
-                        if (!working && onFix != null)
-                          if (row.level == ZadStatusLevel.idle)
+                        if (offered && onFix != null)
+                          if (quiet)
                             OutlinedButton(
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size(44, 44),
@@ -664,7 +679,8 @@ class _RowTile extends StatelessWidget {
                             onPressed: onOff,
                             child: Text(switch (row.kind) {
                               ZadStatusKind.streets ||
-                              ZadStatusKind.sleep => l10n.zadStatusTurnOff,
+                              ZadStatusKind.sleep ||
+                              ZadStatusKind.apps => l10n.zadStatusTurnOff,
                               _ => l10n.zadStatusTurnOffSettings,
                             }),
                           ),
@@ -686,6 +702,7 @@ class _RowTile extends StatelessWidget {
     ZadStatusKind.background => Icons.near_me_outlined,
     ZadStatusKind.streets => Icons.storefront_outlined,
     ZadStatusKind.sleep => Icons.bedtime_outlined,
+    ZadStatusKind.apps => Icons.apps_outlined,
     ZadStatusKind.battery => Icons.battery_charging_full_outlined,
   };
 
@@ -696,6 +713,7 @@ class _RowTile extends StatelessWidget {
     ZadStatusKind.background => l10n.zadStatusBackground,
     ZadStatusKind.streets => l10n.zadStatusStreets,
     ZadStatusKind.sleep => l10n.zadStatusSleep,
+    ZadStatusKind.apps => l10n.zadStatusApps,
     ZadStatusKind.battery => l10n.zadStatusBattery,
   };
 
@@ -704,7 +722,7 @@ class _RowTile extends StatelessWidget {
         ZadStatusReason.bankOk => l10n.zadStatusBankOk,
         ZadStatusReason.bankOff => l10n.zadStatusBankOff,
         ZadStatusReason.bankStalled => l10n.zadStatusBankStalled,
-        ZadStatusReason.bankSilent => l10n.zadStatusBankSilent,
+        ZadStatusReason.bankSilent => l10n.bankWaitingFirst,
         ZadStatusReason.bankIdle => l10n.zadStatusBankIdle,
         ZadStatusReason.streetsOk => l10n.zadStatusBackgroundOk,
         ZadStatusReason.streetsIdle => l10n.zadStatusStreetsIdle,
@@ -713,6 +731,9 @@ class _RowTile extends StatelessWidget {
         ZadStatusReason.sleepOk => l10n.zadStatusSleepOk,
         ZadStatusReason.sleepIdle => l10n.zadStatusSleepIdle,
         ZadStatusReason.sleepNoAccess => l10n.zadStatusSleepNoAccess,
+        ZadStatusReason.appsOk => l10n.zadStatusAppsOk,
+        ZadStatusReason.appsIdle => l10n.zadStatusAppsIdle,
+        ZadStatusReason.appsNoAccess => l10n.appChoiceNeedsAccess,
         ZadStatusReason.notificationsOk => l10n.zadStatusNotificationsOk,
         ZadStatusReason.notificationsOff => l10n.zadStatusNotificationsOff,
         ZadStatusReason.locationOk => l10n.zadStatusLocationOk,
@@ -736,5 +757,6 @@ class _RowTile extends StatelessWidget {
     ZadStatusFix.enableBank ||
     ZadStatusFix.enableStreets ||
     ZadStatusFix.enableSleep => l10n.zadStatusTurnOn,
+    ZadStatusFix.chooseApps => l10n.zadStatusChoose,
   };
 }

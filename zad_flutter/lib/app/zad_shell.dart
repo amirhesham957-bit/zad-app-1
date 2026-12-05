@@ -30,6 +30,7 @@ import 'package:zad/core/design/components/zad_scroll_away.dart';
 import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/alerts/application/alerts_controller.dart';
+import 'package:zad/features/bank/presentation/app_choice_screen.dart';
 import 'package:zad/features/budget/presentation/budget_gate_screen.dart';
 import 'package:zad/features/budget/presentation/finances_screen.dart';
 import 'package:zad/features/chat/presentation/agent_screen_router.dart';
@@ -52,6 +53,8 @@ import 'package:zad/features/transactions/presentation/transactions_screen.dart'
 import 'package:zad/features/voice/presentation/zad_voice_sheet.dart';
 import 'package:zad/shared/alerts/application/local_reminders.dart';
 import 'package:zad/shared/auth/application/session_controller.dart';
+import 'package:zad/shared/bank/application/bank_access_controller.dart';
+import 'package:zad/shared/bank/application/child_reading_gate.dart';
 import 'package:zad/shared/billing/data/play_billing.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
 import 'package:zad/shared/chat/application/chat_controller.dart';
@@ -161,6 +164,8 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       await alerts.start();
       // ج١.٢: explain first, then the system dialog (from the sheet).
       if (mounted) await maybeShowPermissionsIntro(context, ref);
+      // بند ٦٠: once, to whoever already gave notification access.
+      if (mounted) await maybeAskAppChoice(context, ref);
       // The guided tour, once per phone, right after the first steps.
       if (mounted && ref.read(tourDueProvider)) {
         // Seen only once it has been finished or skipped: if the app dies
@@ -216,6 +221,15 @@ class _ZadShellState extends ConsumerState<ZadShell> {
       onResume: () {
         if (!mounted) return;
         logAppOpen(ref.read(productEventsProvider));
+        // Back from the system's pages: look at notification access again,
+        // and ask Android to rebind the listener if it let go.
+        try {
+          unawaited(ref.read(bankAccessControllerProvider.notifier).refresh());
+        } on Object catch (e) {
+          debugPrint('[bank] not rechecked: $e');
+        }
+        // Access may have just been given on the system's page.
+        unawaited(maybeAskAppChoice(context, ref));
         unawaited(ref.read(alertsControllerProvider.notifier).greetMorning());
         // The medicines change from outside the app too: «امسح سيبرو» to the
         // Telegram bot deleted the row on the server (2026-10-05), and the
@@ -417,7 +431,10 @@ class _ZadShellState extends ConsumerState<ZadShell> {
     });
 
     // The home-screen widget follows the balance and the newest rows.
-    ref.watch(homeWidgetSyncProvider);
+    // And a child's account reads no notifications.
+    ref
+      ..watch(homeWidgetSyncProvider)
+      ..watch(childReadingGateProvider);
 
     // Kids mode replaces the whole shell: home and family, nothing else.
     if (ref.watch(kidsModeActiveProvider)) return const KidsShell();

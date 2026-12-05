@@ -16,10 +16,15 @@ family tasks, and what you write or say to Zad's assistant.
 **What you allow through permissions** (each is optional and asked for when you first use the
 feature):
 
-- **Notification access.** Zad reads the notifications that bank and payment messages arrive in, so
-  it can record a purchase for you. Bank messages usually reach your phone inside your messaging
-  app's notification, so Zad reads that app's notifications too and keeps only the ones that look
-  like a bank or payment message. A notification Zad cannot classify on the phone is sent to our
+- **Notification access.** Android lets Zad see the notifications on your phone, even when the app
+  is closed. Zad takes the text only from: your SMS app, a list of banking and wallet apps it knows,
+  and the other apps you choose on the "What does Zad read?" screen (all off until you switch them
+  on). Chat apps such as WhatsApp and Telegram cannot be chosen and are never read, and nothing is
+  read on a child's account. For an app that is not read, only its name is kept, on your phone, to
+  offer it to you. From the Absher app only the type of notice and its date are kept, never ID
+  numbers, plates or codes (an Absher SMS is read like any other SMS). The purpose is to record
+  purchases and remind you. Bank messages usually reach your phone inside your messaging
+  app's notification. A notification Zad cannot classify on the phone is sent to our
   server to be classified, and is kept only if it is a transaction. Zad never asks for bank
   logins, PINs, CVV codes or one-time passwords, and ignores OTP messages. Full card numbers are masked
   before storage (see section 3).

@@ -63,6 +63,9 @@ abstract final class ZadScreens {
   openBankReading;
 
   // ── places
+  /// «زاد يقرا من إيه؟».
+  static late OpenScreen showAppChoice;
+
   /// Street alerts on, through their explanation and disclosures; false when
   /// agreed to but not turned on.
   static late Future<bool> Function(BuildContext context, WidgetRef ref)

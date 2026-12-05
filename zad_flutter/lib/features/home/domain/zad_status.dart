@@ -31,6 +31,9 @@ enum ZadStatusKind {
   /// Learning bedtime and wake time from the screen.
   sleep,
 
+  /// The apps the customer chose to be read, besides banks and SMS.
+  apps,
+
   /// Battery optimisation.
   battery,
 }
@@ -62,7 +65,7 @@ enum ZadStatusReason {
   /// Granted, but the service has gone silent.
   bankStalled,
 
-  /// Granted, nothing captured yet.
+  /// Granted, waiting for the first message.
   bankSilent,
 
   /// Bank reading was never turned on.
@@ -88,6 +91,15 @@ enum ZadStatusReason {
 
   /// On, but notification access is missing, so nothing is recorded.
   sleepNoAccess,
+
+  /// Chosen apps are being read.
+  appsOk,
+
+  /// No app chosen.
+  appsIdle,
+
+  /// Apps chosen, but notification access is missing.
+  appsNoAccess,
 
   /// Notifications are allowed.
   notificationsOk,
@@ -151,6 +163,9 @@ enum ZadStatusFix {
 
   /// Sleep learning, through its own disclosure.
   enableSleep,
+
+  /// The screen that picks which apps are read.
+  chooseApps,
 }
 
 /// One row.
@@ -193,7 +208,9 @@ class ZadStatusRow {
   bool get canTurnOff =>
       kind != ZadStatusKind.battery &&
       (level == ZadStatusLevel.ok ||
-          ((kind == ZadStatusKind.streets || kind == ZadStatusKind.sleep) &&
+          ((kind == ZadStatusKind.streets ||
+                  kind == ZadStatusKind.sleep ||
+                  kind == ZadStatusKind.apps) &&
               level != ZadStatusLevel.idle));
 }
 
@@ -211,6 +228,7 @@ class ZadStatusReading {
     this.batteryUnrestricted,
     this.streetsEnabled,
     this.sleepOn,
+    this.chosenApps,
     this.child = false,
   });
 
@@ -241,6 +259,9 @@ class ZadStatusReading {
 
   /// Whether sleep learning is switched on; null when it cannot be read.
   final bool? sleepOn;
+
+  /// How many apps the customer chose to be read; null when it cannot be told.
+  final int? chosenApps;
 
   /// A child's account: bank reading, street alerts and sleep learning are
   /// not theirs to switch, so those rows are left out.
@@ -302,12 +323,12 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
           ),
         );
       case BankAccessHealth.grantedButSilent:
+        // Waiting for the first message: on, with nothing to fix.
         rows.add(
           const ZadStatusRow(
             kind: ZadStatusKind.bank,
-            level: ZadStatusLevel.warn,
+            level: ZadStatusLevel.ok,
             reason: ZadStatusReason.bankSilent,
-            fix: ZadStatusFix.openBankSettings,
           ),
         );
       case BankAccessHealth.notGranted:
@@ -456,6 +477,31 @@ List<ZadStatusRow> zadStatusRows(ZadStatusReading r) {
     rows.add(
       ZadStatusRow(
         kind: ZadStatusKind.sleep,
+        level: level,
+        reason: reason,
+        fix: fix,
+      ),
+    );
+  }
+
+  final apps = r.chosenApps;
+  if (apps != null && !r.child && bank.checkedAt != null) {
+    final (level, reason, fix) = apps == 0
+        ? (
+            ZadStatusLevel.idle,
+            ZadStatusReason.appsIdle,
+            ZadStatusFix.chooseApps,
+          )
+        : bank.granted
+        ? (ZadStatusLevel.ok, ZadStatusReason.appsOk, ZadStatusFix.chooseApps)
+        : (
+            ZadStatusLevel.off,
+            ZadStatusReason.appsNoAccess,
+            ZadStatusFix.openBankSettings,
+          );
+    rows.add(
+      ZadStatusRow(
+        kind: ZadStatusKind.apps,
         level: level,
         reason: reason,
         fix: fix,

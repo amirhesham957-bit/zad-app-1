@@ -96,6 +96,9 @@ class _FakeListener implements ZadBankListener {
 
   @override
   Future<void> acknowledge(Iterable<int> ids) async {}
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {

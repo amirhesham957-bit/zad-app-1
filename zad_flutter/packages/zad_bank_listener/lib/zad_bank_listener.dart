@@ -89,6 +89,25 @@ class ParkedRejection {
   final DateTime at;
 }
 
+/// An app the customer may let Zad read (item 60).
+@immutable
+class ReadableApp {
+  /// Creates an app.
+  const new({required this.packageName, this.label});
+
+  /// Reads a row from the platform channel.
+  factory fromMap(Map<Object?, Object?> map) => ReadableApp(
+    packageName: map['package']! as String,
+    label: map['label'] as String?,
+  );
+
+  /// Android's name for it.
+  final String packageName;
+
+  /// The name the customer knows, when the phone could tell.
+  final String? label;
+}
+
 /// The plugin.
 class ZadBankListener {
   /// Creates a listener over the default channel.
@@ -204,6 +223,37 @@ class ZadBankListener {
       channel.invokeMethod<void>('setScreenEventsEnabled', <String, Object>{
         'enabled': enabled,
       });
+
+  /// The apps the customer chose, besides the banks and the SMS apps that are
+  /// always read (item 60).
+  Future<List<String>> chosenApps() async =>
+      await channel.invokeListMethod<String>('chosenApps') ?? const <String>[];
+
+  /// Replaces the choice.
+  Future<void> setChosenApps(List<String> packages) =>
+      channel.invokeMethod<void>('setChosenApps', <String, Object>{
+        'packages': packages,
+      });
+
+  /// Apps that posted a notification and were not read: names only.
+  Future<List<ReadableApp>> seenApps() => _apps('seenApps');
+
+  /// Which of [packages] are installed. Android answers only for packages the
+  /// app's manifest declares under `<queries>`.
+  Future<List<ReadableApp>> installedApps(List<String> packages) =>
+      _apps('installedApps', <String, Object>{'packages': packages});
+
+  Future<List<ReadableApp>> _apps(String method, [Object? arguments]) async {
+    final rows = await channel.invokeListMethod<Object?>(method, arguments);
+    return (rows ?? const <Object?>[])
+        .cast<Map<Object?, Object?>>()
+        .map(ReadableApp.fromMap)
+        .toList();
+  }
+
+  /// On a child's account nothing is read, and what waited is dropped.
+  Future<void> setChildAccount({required bool child}) => channel
+      .invokeMethod<void>('setChildAccount', <String, Object>{'child': child});
 
   /// Parks a message the app's filter set aside while the app was closed.
   ///
