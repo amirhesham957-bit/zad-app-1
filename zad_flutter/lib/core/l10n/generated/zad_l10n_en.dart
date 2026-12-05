@@ -12590,4 +12590,63 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'What Zad takes into account with food';
+
+  @override
+  String get periodTopicSpending => 'Spending';
+
+  @override
+  String get periodTopicPantry => 'Pantry';
+
+  @override
+  String get periodTopicPharmacy => 'Pharmacy';
+
+  @override
+  String get periodTopicFamily => 'Family';
+
+  @override
+  String get periodPantryNow => 'The pantry as it stands now.';
+
+  @override
+  String periodPantryCounts(int total, int low) {
+    return '$total items, $low out or running low';
+  }
+
+  @override
+  String get periodPantryShare => 'Out or running low';
+
+  @override
+  String get periodPantryEmpty => 'The pantry is empty.';
+
+  @override
+  String get periodPharmacyEmpty => 'No medicines recorded.';
+
+  @override
+  String get periodDosesNote =>
+      'Recorded doses only; this is not a judgement of adherence.';
+
+  @override
+  String periodDosesLine(String name, int count) {
+    return '$name: $count doses recorded';
+  }
+
+  @override
+  String periodMedicineOut(String name) {
+    return '$name is out.';
+  }
+
+  @override
+  String get periodFamilyEmpty =>
+      'No family member shares their spending with you yet.';
+
+  @override
+  String get periodFamilyMe => 'Me';
+
+  @override
+  String get periodFamilyNote =>
+      'Last 30 days. Only members who share their spending with you.';
+
+  @override
+  String periodFamilyTotal(String amount) {
+    return 'Total: $amount';
+  }
 }

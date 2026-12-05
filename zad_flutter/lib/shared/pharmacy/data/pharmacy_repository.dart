@@ -172,6 +172,14 @@ class PharmacyRepository {
     return applyRecords(slots, records);
   }
 
+  /// How many doses were recorded for [medicineId] since [since].
+  Future<int> dosesRecorded(String medicineId, DateTime since) async =>
+      (await _remote.fetchDoseRecords(
+        userId: _requireUserId(),
+        medicineId: medicineId,
+        since: since,
+      )).length;
+
   /// Adds a medicine.
   Future<Medicine> add({
     required String name,

@@ -20,12 +20,14 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
 import 'package:zad/core/l10n/l10n.dart';
+import 'package:zad/features/intelligence/application/period_topics.dart';
 import 'package:zad/features/intelligence/data/monthly_report_pdf.dart'
     show monthlyReportFontAsset;
 import 'package:zad/features/intelligence/data/period_report_pdf.dart';
 import 'package:zad/features/intelligence/domain/period_report.dart';
 import 'package:zad/shared/ads/application/interstitials.dart';
 import 'package:zad/shared/budget/application/budget_controller.dart';
+import 'package:zad/shared/inventory/application/pantry_controller.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 
@@ -44,7 +46,29 @@ class PeriodReportScreen extends ConsumerStatefulWidget {
   ConsumerState<PeriodReportScreen> createState() => _PeriodReportState();
 }
 
+/// What the report is about.
+enum ReportTopic {
+  /// Money spent.
+  spending,
+
+  /// The pantry as it stands.
+  pantry,
+
+  /// Doses recorded.
+  pharmacy,
+
+  /// The family members who share their spending.
+  family,
+}
+
+typedef _View = ({
+  bool ready,
+  List<String> lines,
+  List<(String, List<ReportBar>)> sections,
+});
+
 class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
+  ReportTopic _topic = ReportTopic.spending;
   int _days = 30;
   String? _person;
   bool _sharing = false;
@@ -111,6 +135,119 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
     return (report: report, lines: lines, sections: sections);
   }
 
+  /// The pantry now: counts, then what is out or running low.
+  _View _pantry(BuildContext context) {
+    final l = context.l10n;
+    final pantry = ref.watch(pantryControllerProvider);
+    final items = pantry.items;
+    if (items.isEmpty) {
+      return (
+        ready: false,
+        lines: <String>[l.periodPantryEmpty],
+        sections: const <(String, List<ReportBar>)>[],
+      );
+    }
+    final low = pantry.lowStock;
+    return (
+      ready: true,
+      lines: <String>[
+        l.periodPantryNow,
+        l.periodPantryCounts(items.length, low.length),
+        for (final item in low) '• ${item.itemName}',
+      ],
+      sections: <(String, List<ReportBar>)>[
+        (
+          l.periodPantryShare,
+          <ReportBar>[
+            ('${low.length}/${items.length}', low.length / items.length),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Doses recorded over the period; a count, not a judgement.
+  _View _pharmacy(BuildContext context) {
+    final l = context.l10n;
+    final doses = ref.watch(periodDosesProvider(_days)).value;
+    if (doses == null || doses.isEmpty) {
+      return (
+        ready: false,
+        lines: <String>[l.periodPharmacyEmpty],
+        sections: const <(String, List<ReportBar>)>[],
+      );
+    }
+    final most = doses.fold<int>(0, (m, d) => d.taken > m ? d.taken : m);
+    return (
+      ready: true,
+      lines: <String>[
+        l.periodDosesNote,
+        for (final d in doses)
+          if (d.out) l.periodMedicineOut(d.name),
+      ],
+      sections: <(String, List<ReportBar>)>[
+        (
+          l.periodTopicPharmacy,
+          <ReportBar>[
+            for (final d in doses)
+              (
+                l.periodDosesLine(d.name, d.taken),
+                most == 0 ? 0 : d.taken / most,
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// This account and the members who agreed, over thirty days.
+  _View _family(BuildContext context, String Function(double) money) {
+    final l = context.l10n;
+    final shared = ref.watch(familySpendingProvider).value;
+    if (shared == null || shared.isEmpty) {
+      return (
+        ready: false,
+        lines: <String>[l.periodFamilyEmpty],
+        sections: const <(String, List<ReportBar>)>[],
+      );
+    }
+    final mine = _spendingReport(context, days: 30, person: null).total;
+    final people = <(String, double)>[
+      (l.periodFamilyMe, mine),
+      for (final m in shared) (m.name, m.spent),
+    ];
+    final total = people.fold<double>(0, (sum, p) => sum + p.$2);
+    return (
+      ready: true,
+      lines: <String>[l.periodFamilyNote, l.periodFamilyTotal(money(total))],
+      sections: <(String, List<ReportBar>)>[
+        (
+          l.periodTopicFamily,
+          <ReportBar>[
+            for (final (name, spent) in people)
+              ('$name · ${money(spent)}', total > 0 ? spent / total : 0),
+          ],
+        ),
+      ],
+    );
+  }
+
+  PeriodReport _spendingReport(
+    BuildContext context, {
+    required int days,
+    required String? person,
+  }) {
+    final zone = tz.getLocation(ref.watch(accountTimeZoneProvider));
+    final now = tz.TZDateTime.from(ref.watch(nowProvider)().toUtc(), zone);
+    return PeriodReport.of(
+      ref.watch(transactionsControllerProvider).rows,
+      today: DateTime.utc(now.year, now.month, now.day),
+      local: (t) => tz.TZDateTime.from(t.toUtc(), zone),
+      days: days,
+      person: person,
+    );
+  }
+
   Future<void> _share(
     List<String> lines,
     List<(String, List<ReportBar>)> sections,
@@ -150,7 +287,20 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final people = reportPeople(ref.watch(transactionsControllerProvider).rows);
-    final view = _read(context);
+    final spending = _read(context);
+    final currency = ref.watch(budgetControllerProvider).snapshot?.currency;
+    String money(double v) =>
+        '${NumberFormat('#,##0.##', 'en').format(v)} ${currency ?? ''}'.trim();
+    final view = switch (_topic) {
+      ReportTopic.spending => (
+        ready: spending.report.count > 0,
+        lines: spending.lines,
+        sections: spending.sections,
+      ),
+      ReportTopic.pantry => _pantry(context),
+      ReportTopic.pharmacy => _pharmacy(context),
+      ReportTopic.family => _family(context, money),
+    };
     return Scaffold(
       appBar: AppBar(title: Text(l.periodReportTitle)),
       body: ListView(
@@ -159,19 +309,38 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
           Wrap(
             spacing: ZadSpacing.sm,
             children: <Widget>[
-              for (final (days, label) in <(int, String)>[
-                (7, l.periodReportWeek),
-                (30, l.periodReportMonth),
-                (90, l.periodReportQuarter),
+              for (final (topic, label) in <(ReportTopic, String)>[
+                (ReportTopic.spending, l.periodTopicSpending),
+                (ReportTopic.pantry, l.periodTopicPantry),
+                (ReportTopic.pharmacy, l.periodTopicPharmacy),
+                (ReportTopic.family, l.periodTopicFamily),
               ])
                 ChoiceChip(
                   label: Text(label),
-                  selected: _days == days,
-                  onSelected: (_) => setState(() => _days = days),
+                  selected: _topic == topic,
+                  onSelected: (_) => setState(() => _topic = topic),
                 ),
             ],
           ),
-          if (people.isNotEmpty)
+          // The pantry is as it stands and the family figure is 30 days:
+          // only spending and doses follow a period.
+          if (_topic == ReportTopic.spending || _topic == ReportTopic.pharmacy)
+            Wrap(
+              spacing: ZadSpacing.sm,
+              children: <Widget>[
+                for (final (days, label) in <(int, String)>[
+                  (7, l.periodReportWeek),
+                  (30, l.periodReportMonth),
+                  (90, l.periodReportQuarter),
+                ])
+                  ChoiceChip(
+                    label: Text(label),
+                    selected: _days == days,
+                    onSelected: (_) => setState(() => _days = days),
+                  ),
+              ],
+            ),
+          if (_topic == ReportTopic.spending && people.isNotEmpty)
             Wrap(
               spacing: ZadSpacing.sm,
               children: <Widget>[
@@ -203,7 +372,7 @@ class _PeriodReportState extends ConsumerState<PeriodReportScreen> {
           ],
           const SizedBox(height: ZadSpacing.lg),
           FilledButton.icon(
-            onPressed: _sharing || view.report.count == 0
+            onPressed: _sharing || !view.ready
                 ? null
                 : () => unawaited(_share(view.lines, view.sections)),
             icon: const Icon(Icons.ios_share),

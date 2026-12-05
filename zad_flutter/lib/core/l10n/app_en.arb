@@ -4895,5 +4895,21 @@
   "hcBadgeHypertension": "Blood pressure",
   "hcBadgeAllergy": "Food allergy",
   "hcBadgePregnancy": "Pregnancy",
-  "hcMenuSubtitle": "What Zad takes into account with food"
+  "hcMenuSubtitle": "What Zad takes into account with food",
+  "periodTopicSpending": "Spending",
+  "periodTopicPantry": "Pantry",
+  "periodTopicPharmacy": "Pharmacy",
+  "periodTopicFamily": "Family",
+  "periodPantryNow": "The pantry as it stands now.",
+  "periodPantryCounts": "{total} items, {low} out or running low",
+  "periodPantryShare": "Out or running low",
+  "periodPantryEmpty": "The pantry is empty.",
+  "periodPharmacyEmpty": "No medicines recorded.",
+  "periodDosesNote": "Recorded doses only; this is not a judgement of adherence.",
+  "periodDosesLine": "{name}: {count} doses recorded",
+  "periodMedicineOut": "{name} is out.",
+  "periodFamilyEmpty": "No family member shares their spending with you yet.",
+  "periodFamilyMe": "Me",
+  "periodFamilyNote": "Last 30 days. Only members who share their spending with you.",
+  "periodFamilyTotal": "Total: {amount}"
 }

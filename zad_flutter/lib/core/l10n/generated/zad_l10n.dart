@@ -20671,6 +20671,102 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اللي زاد ياخده في حسابه في الأكل'**
   String get hcMenuSubtitle;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصاريف'**
+  String get periodTopicSpending;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن'**
+  String get periodTopicPantry;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصيدلية'**
+  String get periodTopicPharmacy;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'العيلة'**
+  String get periodTopicFamily;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن زي ما هو دلوقتي.'**
+  String get periodPantryNow;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{total} صنف، منهم {low} خلصوا أو قربوا'**
+  String periodPantryCounts(int total, int low);
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي خلص أو قرب'**
+  String get periodPantryShare;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المخزن فاضي.'**
+  String get periodPantryEmpty;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفيش أدوية متسجلة.'**
+  String get periodPharmacyEmpty;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجرعات المسجّلة بس، ومش حكم على الالتزام.'**
+  String get periodDosesNote;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: {count} جرعة مسجّلة'**
+  String periodDosesLine(String name, int count);
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} خلص.'**
+  String periodMedicineOut(String name);
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'محدش من العيلة شارك مصروفه معاك لسه.'**
+  String get periodFamilyEmpty;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا'**
+  String get periodFamilyMe;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ٣٠ يوم. اللي شارك مصروفه معاك بس.'**
+  String get periodFamilyNote;
+
+  /// Period report topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'المجموع: {amount}'**
+  String periodFamilyTotal(String amount);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

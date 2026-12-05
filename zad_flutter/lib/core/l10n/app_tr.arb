@@ -3480,5 +3480,21 @@
   "hcBadgeHypertension": "Tansiyon",
   "hcBadgeAllergy": "Gıda alerjisi",
   "hcBadgePregnancy": "Hamilelik",
-  "hcMenuSubtitle": "Zad’ın yemekte dikkate aldıkları"
+  "hcMenuSubtitle": "Zad’ın yemekte dikkate aldıkları",
+  "periodTopicSpending": "Harcama",
+  "periodTopicPantry": "Kiler",
+  "periodTopicPharmacy": "Eczane",
+  "periodTopicFamily": "Aile",
+  "periodPantryNow": "Kilerin şu anki hali.",
+  "periodPantryCounts": "{total} ürün, {low} tanesi bitti ya da azalıyor",
+  "periodPantryShare": "Biten ya da azalan",
+  "periodPantryEmpty": "Kiler boş.",
+  "periodPharmacyEmpty": "Kayıtlı ilaç yok.",
+  "periodDosesNote": "Yalnızca kaydedilen dozlar; uyum değerlendirmesi değildir.",
+  "periodDosesLine": "{name}: {count} doz kaydedildi",
+  "periodMedicineOut": "{name} bitti.",
+  "periodFamilyEmpty": "Henüz hiçbir aile üyesi harcamasını seninle paylaşmıyor.",
+  "periodFamilyMe": "Ben",
+  "periodFamilyNote": "Son 30 gün. Yalnızca harcamasını paylaşanlar.",
+  "periodFamilyTotal": "Toplam: {amount}"
 }

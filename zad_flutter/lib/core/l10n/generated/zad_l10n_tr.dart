@@ -12536,4 +12536,63 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'Zad’ın yemekte dikkate aldıkları';
+
+  @override
+  String get periodTopicSpending => 'Harcama';
+
+  @override
+  String get periodTopicPantry => 'Kiler';
+
+  @override
+  String get periodTopicPharmacy => 'Eczane';
+
+  @override
+  String get periodTopicFamily => 'Aile';
+
+  @override
+  String get periodPantryNow => 'Kilerin şu anki hali.';
+
+  @override
+  String periodPantryCounts(int total, int low) {
+    return '$total ürün, $low tanesi bitti ya da azalıyor';
+  }
+
+  @override
+  String get periodPantryShare => 'Biten ya da azalan';
+
+  @override
+  String get periodPantryEmpty => 'Kiler boş.';
+
+  @override
+  String get periodPharmacyEmpty => 'Kayıtlı ilaç yok.';
+
+  @override
+  String get periodDosesNote =>
+      'Yalnızca kaydedilen dozlar; uyum değerlendirmesi değildir.';
+
+  @override
+  String periodDosesLine(String name, int count) {
+    return '$name: $count doz kaydedildi';
+  }
+
+  @override
+  String periodMedicineOut(String name) {
+    return '$name bitti.';
+  }
+
+  @override
+  String get periodFamilyEmpty =>
+      'Henüz hiçbir aile üyesi harcamasını seninle paylaşmıyor.';
+
+  @override
+  String get periodFamilyMe => 'Ben';
+
+  @override
+  String get periodFamilyNote =>
+      'Son 30 gün. Yalnızca harcamasını paylaşanlar.';
+
+  @override
+  String periodFamilyTotal(String amount) {
+    return 'Toplam: $amount';
+  }
 }
