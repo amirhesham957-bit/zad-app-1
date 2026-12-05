@@ -17,6 +17,7 @@ import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
+import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -104,6 +105,9 @@ class _PharmacyScanRowState extends ConsumerState<PharmacyScanRow> {
             ),
           );
         }
+      } else if (refusal != null && offersPhotoFallback(refusal) && mounted) {
+        // The form under this button is the typing way in.
+        messenger?.showSnackBar(photoFallbackSnack(context, refusal));
       } else {
         messenger?.showSnackBar(unclear);
       }

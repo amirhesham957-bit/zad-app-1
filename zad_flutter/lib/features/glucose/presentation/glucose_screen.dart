@@ -19,6 +19,8 @@ import 'package:zad/features/glucose/presentation/glucose_settings_screens.dart'
 import 'package:zad/shared/glucose/application/glucose_controller.dart';
 import 'package:zad/shared/glucose/data/meter_scanner.dart';
 import 'package:zad/shared/glucose/domain/glucose.dart';
+import 'package:zad/shared/quota/domain/server_refusal.dart';
+import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 
 /// Opens the screen.
@@ -49,6 +51,7 @@ class GlucoseScreen extends ConsumerWidget {
     final unit = ref.read(glucoseControllerProvider).data.settings.unit;
     if (unit == null) return;
     MeterRead? read;
+    ServerRefusal? refusal;
     try {
       final image = await ref
           .read(receiptCameraProvider)
@@ -57,12 +60,18 @@ class GlucoseScreen extends ConsumerWidget {
       read = await ref.read(meterScanProvider)(image);
     } on Object catch (e) {
       debugPrint('meter read failed: $e');
+      refusal = serverRefusal(e);
     }
     if (!context.mounted) return;
     // Unread, or in the other unit: typed by hand, never converted.
     if (read == null || (read.unit != null && read.unit != unit)) {
+      // A capped or unavailable photo says so; typing opens either way.
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(read == null ? l.glUnclear : l.glOtherUnit)),
+        refusal != null
+            ? photoFallbackSnack(context, refusal)
+            : SnackBar(
+                content: Text(read == null ? l.glUnclear : l.glOtherUnit),
+              ),
       );
       await _addReading(context, ref);
       return;

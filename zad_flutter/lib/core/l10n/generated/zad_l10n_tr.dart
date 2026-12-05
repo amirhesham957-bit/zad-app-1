@@ -12536,4 +12536,64 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'Zad’ın yemekte dikkate aldıkları';
+
+  @override
+  String get photoCapTitle => 'Bugünkü fotoğraflar bitti';
+
+  @override
+  String get photoCapMessage =>
+      'Bugünkü ücretsiz fotoğraf hakkın doldu (günde 3). Yarın yenilenir. Sesle söyle ya da yaz.';
+
+  @override
+  String get photoUnavailableTitle => 'Fotoğraf okuma şu an kullanılamıyor';
+
+  @override
+  String get photoUnavailableMessage =>
+      'Fotoğrafı şu an okuyamadım. Biraz sonra tekrar dene ya da sesle söyle.';
+
+  @override
+  String get photoSayIt => 'Sesle söyle';
+
+  @override
+  String get photoTypeIt => 'Elle yaz';
+
+  @override
+  String get placesNeedHome =>
+      'Açık, ama Zad evin yerini henüz bilmiyor. Şu an evdeysen “Burası evim”e dokun ya da iki gecede öğrensin. Konum telefonunda kalır.';
+
+  @override
+  String get placesSetHome => 'Burası evim';
+
+  @override
+  String get placesSetHomeFailed => 'Konumun şu an alınamadı. Tekrar dene.';
+
+  @override
+  String get placesNeedAlways =>
+      'Konum ayarlarında “Her zaman izin ver” eksik; onsuz uygulama kapalıyken çıkış kaydedilmez.';
+
+  @override
+  String get placesNeedLocation =>
+      'Telefonunda konum kapalı ya da reddedilmiş.';
+
+  @override
+  String get placesOpenSettings => 'Ayarları aç';
+
+  @override
+  String get placesOutingsOff =>
+      'Sokak uyarıları açıkken Zad ne zaman çıkıp döndüğünü ve ne harcadığını bilir; evinin yeri telefonundan çıkmaz.';
+
+  @override
+  String get placesOutingsFailed => 'Çıkışların okunamadı';
+
+  @override
+  String get placesRetry => 'Tekrar dene';
+
+  @override
+  String get placesOutingsFailedBody =>
+      'Çıkışların duruyor, bağlantı getiremedi.';
+
+  @override
+  String homeDealsPaidHome(String price, String name) {
+    return 'Evde $name için $price ödendi';
+  }
 }

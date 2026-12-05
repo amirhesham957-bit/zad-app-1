@@ -31,7 +31,7 @@ import { mealSuggestionsCacheKey, mealSuggestionsCachePattern } from "../_shared
 import { receiptPaymentMethod, receiptPurchaseDate } from "./receiptDate.ts";
 import { RECEIPT_SYSTEM_PROMPT } from "./receiptPrompt.ts";
 import { inventoryPrompt, medicinePrompt, medicineSchedule } from "./visionPrompts.ts";
-import { meterFor, openGate, scanCameBackEmpty, settleCharge } from "./meter.ts";
+import { meterFor, openGate, scanCameBackEmpty, settleCharge, VISION_UNAVAILABLE_BODY } from "./meter.ts";
 import { scanRequestKey } from "../_shared/requestKey.ts";
 
 /**
@@ -2060,7 +2060,7 @@ Deno.serve(async (req: Request) => {
   }, userId, meter, key);
   if (gate.refusal) return jsonResponse(gate.refusal.body, gate.refusal.status);
   const res = await handle(req);
-  if (gate.charged) {
+  if (gate.charged || gate.freePhoto) {
     let empty = res.status >= 400;
     if (!empty) {
       try {
@@ -2889,7 +2889,7 @@ async function handle(req: Request): Promise<Response> {
         const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel(systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
         if (!visionResult) {
           console.error("[CoreIntel] analyze_inventory_image: Gemini key pool returned no content");
-          return jsonResponse({ items: [] });
+          return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
         }
         const objectMatch = visionResult.match(/\{[\s\S]*\}/);
         if (objectMatch) {
@@ -2930,7 +2930,7 @@ async function handle(req: Request): Promise<Response> {
         const userPrompt = "Extract the medicine information from this box or package.";
         const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel(systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
         if (!visionResult) {
-          return jsonResponse({ medicine: null });
+          return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
         }
         const objectMatch = visionResult.match(/\{[\s\S]*\}/);
         if (objectMatch) {
@@ -2959,10 +2959,16 @@ async function handle(req: Request): Promise<Response> {
       case "analyze_glucose_meter": {
         const { image_base64, mime_type } = payload || {};
         if (!image_base64) return jsonResponse({ reading: null, reason: "unclear" });
-        return jsonResponse(await readGlucoseMeter({
+        let down = false;
+        const meterRead = await readGlucoseMeter({
           paid: PAID_TIER,
-          vision: () => callVisionModel(METER_PROMPT, "Read the meter.", image_base64, mime_type || "image/jpeg"),
-        }));
+          vision: async () => {
+            const answer = await callVisionModel(METER_PROMPT, "Read the meter.", image_base64, mime_type || "image/jpeg");
+            down = !answer;
+            return answer;
+          },
+        });
+        return down ? jsonResponse(VISION_UNAVAILABLE_BODY, 503) : jsonResponse(meterRead);
       }
 
       // ──────────────────────────────────────────────────────────
@@ -2979,7 +2985,8 @@ async function handle(req: Request): Promise<Response> {
           : "Transcribe this school timetable.";
         // نفس مسار الفاتورة: مسبح مفاتيح جيميناي، والصور مابتروحش Groq أبداً.
         const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel(systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
-        const objectMatch = visionResult ? visionResult.match(/\{[\s\S]*\}/) : null;
+        if (!visionResult) return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
+        const objectMatch = visionResult.match(/\{[\s\S]*\}/);
         if (!objectMatch) return jsonResponse({ document: null, reason: "unreadable" });
         try {
           const parsed = JSON.parse(objectMatch[0]);
@@ -3004,7 +3011,8 @@ async function handle(req: Request): Promise<Response> {
         // ١٦ ألف توكن ≈ ٣٠٠ صف. ٩٠ ثانية للنداء، و١٢٠ للسلسلة كلها — تحت حد الفانكشن (١٥٠).
         const long = { maxTokens: 16000, timeoutMs: 90000, budgetMs: 120000 };
         const visionResult = await logged(user_id, action, "callVisionModel", { args: [STATEMENT_PROMPT, userPrompt, "<file>", mime_type] }, () => callVisionModel(STATEMENT_PROMPT, userPrompt, file_base64, mime_type, long));
-        const objectMatch = visionResult ? visionResult.match(/\{[\s\S]*\}/) : null;
+        if (!visionResult) return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
+        const objectMatch = visionResult.match(/\{[\s\S]*\}/);
         if (!objectMatch) return jsonResponse({ statement: null, reason: "unreadable" });
         try {
           const statement = normalizeStatement(JSON.parse(objectMatch[0]));
@@ -3026,6 +3034,7 @@ async function handle(req: Request): Promise<Response> {
         const userPrompt = "Extract the store name, the total paid, the printed purchase date, how it was paid, a spending category, the receipt type, and every line item from this receipt.";
         // callVisionModel rotates the whole Gemini key pool internally; images never hit Groq.
         const visionResult = await logged(user_id, action, "callVisionModel", { args: [systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"] }, () => callVisionModel(systemPrompt, userPrompt, image_base64, mime_type || "image/jpeg"));
+        if (!visionResult) return jsonResponse(VISION_UNAVAILABLE_BODY, 503);
         if (visionResult) {
           const jsonMatch = visionResult.match(/\{[\s\S]*\}/);
           if (jsonMatch) {

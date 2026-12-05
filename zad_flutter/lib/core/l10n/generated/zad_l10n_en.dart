@@ -12590,4 +12590,64 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'What Zad takes into account with food';
+
+  @override
+  String get photoCapTitle => 'Today\'s photos are used';
+
+  @override
+  String get photoCapMessage =>
+      'You\'ve used today\'s free photos (3 a day). They come back tomorrow. Say it by voice or type it.';
+
+  @override
+  String get photoUnavailableTitle => 'Photo reading is unavailable';
+
+  @override
+  String get photoUnavailableMessage =>
+      'I couldn\'t read the photo just now. Try again in a while, or say it by voice.';
+
+  @override
+  String get photoSayIt => 'Say it by voice';
+
+  @override
+  String get photoTypeIt => 'Type it';
+
+  @override
+  String get placesNeedHome =>
+      'On, but Zad does not know where home is yet. If you are home now, tap “This is my home”, or let it learn over two nights. The place stays on your phone.';
+
+  @override
+  String get placesSetHome => 'This is my home';
+
+  @override
+  String get placesSetHomeFailed =>
+      'Could not get your position now. Try again.';
+
+  @override
+  String get placesNeedAlways =>
+      '“Allow all the time” is missing in location settings; without it no outing is recorded while the app is closed.';
+
+  @override
+  String get placesNeedLocation => 'Location is off or refused on your phone.';
+
+  @override
+  String get placesOpenSettings => 'Open settings';
+
+  @override
+  String get placesOutingsOff =>
+      'With street alerts on, Zad knows when you left, came back and what you spent — without your home’s place leaving your phone.';
+
+  @override
+  String get placesOutingsFailed => 'Could not read your outings';
+
+  @override
+  String get placesRetry => 'Try again';
+
+  @override
+  String get placesOutingsFailedBody =>
+      'Your outings are there, the connection did not bring them.';
+
+  @override
+  String homeDealsPaidHome(String price, String name) {
+    return 'Your household paid $price for $name';
+  }
 }

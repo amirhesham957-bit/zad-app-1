@@ -3480,5 +3480,22 @@
   "hcBadgeHypertension": "Tansiyon",
   "hcBadgeAllergy": "Gıda alerjisi",
   "hcBadgePregnancy": "Hamilelik",
-  "hcMenuSubtitle": "Zad’ın yemekte dikkate aldıkları"
+  "hcMenuSubtitle": "Zad’ın yemekte dikkate aldıkları",
+  "photoCapTitle": "Bugünkü fotoğraflar bitti",
+  "photoCapMessage": "Bugünkü ücretsiz fotoğraf hakkın doldu (günde 3). Yarın yenilenir. Sesle söyle ya da yaz.",
+  "photoUnavailableTitle": "Fotoğraf okuma şu an kullanılamıyor",
+  "photoUnavailableMessage": "Fotoğrafı şu an okuyamadım. Biraz sonra tekrar dene ya da sesle söyle.",
+  "photoSayIt": "Sesle söyle",
+  "photoTypeIt": "Elle yaz",
+  "placesNeedHome": "Açık, ama Zad evin yerini henüz bilmiyor. Şu an evdeysen “Burası evim”e dokun ya da iki gecede öğrensin. Konum telefonunda kalır.",
+  "placesSetHome": "Burası evim",
+  "placesSetHomeFailed": "Konumun şu an alınamadı. Tekrar dene.",
+  "placesNeedAlways": "Konum ayarlarında “Her zaman izin ver” eksik; onsuz uygulama kapalıyken çıkış kaydedilmez.",
+  "placesNeedLocation": "Telefonunda konum kapalı ya da reddedilmiş.",
+  "placesOpenSettings": "Ayarları aç",
+  "placesOutingsOff": "Sokak uyarıları açıkken Zad ne zaman çıkıp döndüğünü ve ne harcadığını bilir; evinin yeri telefonundan çıkmaz.",
+  "placesOutingsFailed": "Çıkışların okunamadı",
+  "placesRetry": "Tekrar dene",
+  "placesOutingsFailedBody": "Çıkışların duruyor, bağlantı getiremedi.",
+  "homeDealsPaidHome": "Evde {name} için {price} ödendi"
 }

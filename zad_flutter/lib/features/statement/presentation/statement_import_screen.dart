@@ -36,6 +36,7 @@ import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
+import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/transactions/application/transactions_controller.dart';
 import 'package:zad/shared/transactions/data/merchant_categories.dart';
 import 'package:zad/shared/transactions/data/transactions_repository.dart';
@@ -222,8 +223,9 @@ class _StatementImportScreenState extends ConsumerState<StatementImportScreen>
     } on Object catch (e) {
       final refusal = serverRefusal(e);
       outOfAttempts = refusal?.outOfAttempts ?? false;
-      error =
-          refusal?.message ?? 'مقدرتش أوصل للسيرفر — اتأكد من النت وجرّب تاني';
+      error = refusal == null || !mounted
+          ? 'مقدرتش أوصل للسيرفر — اتأكد من النت وجرّب تاني'
+          : refusalMessage(context.l10n, refusal);
     }
     if (!mounted) return;
     setState(() {

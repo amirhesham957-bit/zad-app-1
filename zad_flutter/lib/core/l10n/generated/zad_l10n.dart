@@ -20671,6 +20671,108 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اللي زاد ياخده في حسابه في الأكل'**
   String get hcMenuSubtitle;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت صور النهارده'**
+  String get photoCapTitle;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت صور النهارده المجانية (٣ في اليوم) — بترجع بكرة. سجّلها بالصوت أو اكتبها بإيدك.'**
+  String get photoCapMessage;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراية مش متاحة دلوقتي'**
+  String get photoUnavailableTitle;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'معرفتش أقرا الصورة دلوقتي — جرّب كمان شوية أو سجّلها بالصوت.'**
+  String get photoUnavailableMessage;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّلها بالصوت'**
+  String get photoSayIt;
+
+  /// Photo cap or photo reader down.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتبها بإيدك'**
+  String get photoTypeIt;
+
+  /// No description provided for @placesNeedHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغال، بس زاد لسه مايعرفش بيتك فين. لو إنت في البيت دلوقتي دوس «ده بيتي»، أو سيبه يعرفه في ليلتين. المكان بيفضل على موبايلك.'**
+  String get placesNeedHome;
+
+  /// No description provided for @placesSetHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'ده بيتي'**
+  String get placesSetHome;
+
+  /// No description provided for @placesSetHomeFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أحدد مكانك دلوقتي. جرّب تاني.'**
+  String get placesSetHomeFailed;
+
+  /// No description provided for @placesNeedAlways.
+  ///
+  /// In ar, this message translates to:
+  /// **'ناقص «السماح طول الوقت» من إعدادات الموقع، ومن غيره مفيش خروجة هتتسجل والتطبيق مقفول.'**
+  String get placesNeedAlways;
+
+  /// No description provided for @placesNeedLocation.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع مقفول أو مرفوض على موبايلك.'**
+  String get placesNeedLocation;
+
+  /// No description provided for @placesOpenSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح الإعدادات'**
+  String get placesOpenSettings;
+
+  /// No description provided for @placesOutingsOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما تفعّل تنبيهات الشارع، زاد يعرف إمتى خرجت ورجعت وصرفت كام — من غير ما مكان بيتك يسيب موبايلك.'**
+  String get placesOutingsOff;
+
+  /// No description provided for @placesOutingsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ماقدرتش أقرا خروجاتك'**
+  String get placesOutingsFailed;
+
+  /// No description provided for @placesRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب تاني'**
+  String get placesRetry;
+
+  /// No description provided for @placesOutingsFailedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'خروجاتك موجودة، بس الاتصال ماجابهاش.'**
+  String get placesOutingsFailedBody;
+
+  /// What someone in the household last paid.
+  ///
+  /// In ar, this message translates to:
+  /// **'البيت دفع {price} في {name}'**
+  String homeDealsPaidHome(String price, String name);
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

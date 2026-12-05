@@ -37,6 +37,7 @@ import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
+import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
@@ -205,6 +206,12 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
         _refusedMode = _mode;
         _status = refusal.message;
       });
+      return;
+    }
+    if (refusal != null && offersPhotoFallback(refusal) && mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(photoFallbackSnack(context, refusal));
+      _say(refusalMessage(context.l10n, refusal));
       return;
     }
     _say('حدث خطأ أثناء التحليل. جرب مرة أخرى');

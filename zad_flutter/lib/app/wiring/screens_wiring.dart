@@ -80,6 +80,7 @@ import 'package:zad/features/transactions/presentation/add_transaction_sheet.dar
 import 'package:zad/features/transactions/presentation/edit_transaction_sheet.dart';
 import 'package:zad/features/transactions/presentation/quick_expense_sheet.dart';
 import 'package:zad/features/transactions/presentation/transactions_screen.dart';
+import 'package:zad/features/voice/presentation/zad_voice_sheet.dart';
 import 'package:zad/shared/navigation/destinations.dart';
 import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/navigation/zad_slots.dart';
@@ -116,6 +117,7 @@ void wireScreens() {
   ZadScreens.showIntelligenceScreen = showIntelligenceScreen;
   ZadScreens.showGuidedTour = showZadTour;
   ZadScreens.showAddPantrySheet = showAddPantrySheet;
+  ZadScreens.showVoiceSheet = showZadVoiceSheet;
   ZadScreens.showAddShoppingSheet = showAddShoppingSheet;
   ZadScreens.showPinPrompt = showPinPrompt;
   ZadScreens.showMaintenanceScreen = showMaintenanceScreen;

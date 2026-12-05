@@ -4895,5 +4895,22 @@
   "hcBadgeHypertension": "Blood pressure",
   "hcBadgeAllergy": "Food allergy",
   "hcBadgePregnancy": "Pregnancy",
-  "hcMenuSubtitle": "What Zad takes into account with food"
+  "hcMenuSubtitle": "What Zad takes into account with food",
+  "photoCapTitle": "Today's photos are used",
+  "photoCapMessage": "You've used today's free photos (3 a day). They come back tomorrow. Say it by voice or type it.",
+  "photoUnavailableTitle": "Photo reading is unavailable",
+  "photoUnavailableMessage": "I couldn't read the photo just now. Try again in a while, or say it by voice.",
+  "photoSayIt": "Say it by voice",
+  "photoTypeIt": "Type it",
+  "placesNeedHome": "On, but Zad does not know where home is yet. If you are home now, tap “This is my home”, or let it learn over two nights. The place stays on your phone.",
+  "placesSetHome": "This is my home",
+  "placesSetHomeFailed": "Could not get your position now. Try again.",
+  "placesNeedAlways": "“Allow all the time” is missing in location settings; without it no outing is recorded while the app is closed.",
+  "placesNeedLocation": "Location is off or refused on your phone.",
+  "placesOpenSettings": "Open settings",
+  "placesOutingsOff": "With street alerts on, Zad knows when you left, came back and what you spent — without your home’s place leaving your phone.",
+  "placesOutingsFailed": "Could not read your outings",
+  "placesRetry": "Try again",
+  "placesOutingsFailedBody": "Your outings are there, the connection did not bring them.",
+  "homeDealsPaidHome": "Your household paid {price} for {name}"
 }

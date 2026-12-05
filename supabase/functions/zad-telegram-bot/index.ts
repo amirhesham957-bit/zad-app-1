@@ -27,6 +27,7 @@ import { nextRenewal } from "../_shared/nextRenewal.ts";
 import { Bot, type Context, InlineKeyboard, webhookCallback } from "npm:grammy@1";
 import { createClient, SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { mediaGate } from "./entitlement.ts";
+import { FREE_PHOTO_CAP_MESSAGE, FREE_PHOTOS_PER_DAY, VISION_UNAVAILABLE_MESSAGE } from "../zad-core-intelligence/meter.ts";
 import { decideNotificationPush, notificationText, validNotificationId } from "./notificationPush.ts";
 import { routePhoto } from "./photoRoute.ts";
 import {
@@ -2268,8 +2269,19 @@ bot.on("message:photo", async (ctx) => {
   }
   // البوابة المدفوعة — قبل التنزيل عن قصد: مستخدم مقفول ميصحش نصرف عليه
   // تنزيل ملف ولا نداء موديل. النص بتاعه لسه شغال مجاناً، فهو مش مقطوع.
+  // سقف صور المجاني في اليوم (20261228000000) قبل خصم الرصيد: المرفوض مابيتخصمش منه حاجة. فشل العدّ مايوقفش.
+  const { data: free } = await sb.rpc("zad_free_photo_take", { p_user: userId, p_limit: FREE_PHOTOS_PER_DAY });
+  const taken = free as { ok?: boolean; counted?: boolean } | null;
+  if (taken?.ok === false) {
+    await ctx.reply(FREE_PHOTO_CAP_MESSAGE);
+    return;
+  }
+  const refundFree = async () => {
+    if (taken?.counted) await sb.rpc("zad_free_photo_refund", { p_user: userId });
+  };
   const gate = await mediaGate(sb, userId, "scan");
   if (!gate.allowed) {
+    await refundFree();
     await ctx.reply(gate.reply!);
     return;
   }
@@ -2281,6 +2293,7 @@ bot.on("message:photo", async (ctx) => {
   const largest = sizes[sizes.length - 1];
   const bytes = await downloadTelegramFileBytes(largest.file_id);
   if (!bytes) {
+    await refundFree();
     await ctx.reply("معلش، مقدرتش أنزّل الصورة — جرب تاني.");
     return;
   }
@@ -2289,7 +2302,14 @@ bot.on("message:photo", async (ctx) => {
     image_base64: arrayBufferToBase64(bytes),
     mime_type: "image/jpeg", // تليجرام بيضغط صور الـ photo دايماً JPEG
   });
-  if (!result || (result.items.length === 0 && (!result.total || result.total <= 0))) {
+  if (!result) {
+    // المزوّد واقع أو حصته خلصت — مش مشكلة الصورة.
+    await refundFree();
+    await ctx.reply(VISION_UNAVAILABLE_MESSAGE);
+    return;
+  }
+  if (result.items.length === 0 && (!result.total || result.total <= 0)) {
+    await refundFree();
     await ctx.reply("معلش، مقدرتش أقرا حاجة واضحة في الصورة دي — جرب صورة أوضح.");
     return;
   }

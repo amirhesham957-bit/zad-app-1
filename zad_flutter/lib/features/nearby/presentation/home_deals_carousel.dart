@@ -274,6 +274,16 @@ class _SearchingCard extends StatelessWidget {
   );
 }
 
+/// «you paid», said the same on the card and on the offers list.
+String paidText(ZadL10n l, HomeDealPaid paid) => switch (paid.cheaperBy) {
+  final d? => l.homeDealsCheaperBy(dealMoney(d)),
+  null when paid.byHouse => l.homeDealsPaidHome(
+    dealMoney(paid.price),
+    paid.name,
+  ),
+  null => l.homeDealsPaid(dealMoney(paid.price), paid.name),
+};
+
 /// One deal in the bar: its picture, why it is here, the price, and one row
 /// of buttons (the code, Amazon).
 class HomeDealCard extends ConsumerWidget {
@@ -405,12 +415,7 @@ class HomeDealCard extends ConsumerWidget {
                           Text(
                             switch (deal.paid) {
                               null => deal.store,
-                              (cheaperBy: final d?, name: _, price: _) =>
-                                '${deal.store} · '
-                                    '${l.homeDealsCheaperBy(dealMoney(d))}',
-                              (name: final n, price: final was, cheaperBy: _) =>
-                                '${deal.store} · '
-                                    '${l.homeDealsPaid(dealMoney(was), n)}',
+                              final p => '${deal.store} · ${paidText(l, p)}',
                             },
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

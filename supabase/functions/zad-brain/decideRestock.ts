@@ -121,7 +121,7 @@ export function bestOffer(
       let basis: string | null = null;
       if (mine?.cheaper_by && day(mine.at)) {
         usual = mine.price;
-        basis = `قصاد ${mine.price} ${deal.currency ?? ""} اللي دفعه يوم ${day(mine.at)} (فاتورته)`;
+        basis = `قصاد ${mine.price} ${deal.currency ?? ""} ${mine.by_house ? "اللي البيت دفعه" : "اللي دفعه"} يوم ${day(mine.at)} (فاتورة)`;
       } else if (before > price && url && seen) {
         usual = before;
         basis = `قصاد سعره قبل الخصم ${before} ${deal.currency ?? ""} — ${deal.store}، اتشاف ${seen}، ${url}`;

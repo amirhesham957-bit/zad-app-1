@@ -92,6 +92,14 @@ export const NO_VOICE_NOW_MESSAGE =
 export const PHOTOS_PER_DAY = 15;
 export const PHOTO_DAY_MESSAGE = "وصلت لحد التصوير النهارده (١٥ صورة) — بيرجع بكرة. تقدر تكتب البيانات بإيدك.";
 
+// سقف المجاني في اليوم بتوقيته، فوق رصيد المحاولات (قرار المالك ٢٠٢٦-١٢-٠٥، 20261228000000). الرقم هنا بس.
+export const FREE_PHOTOS_PER_DAY = 3;
+export const FREE_PHOTO_CAP_MESSAGE =
+  `خلصت صور النهارده المجانية (${FREE_PHOTOS_PER_DAY} في اليوم) — بترجع بكرة. سجّلها بالصوت أو اكتبها بإيدك.`;
+/** مزوّد قراية الصور مش متاح (حصة أو عطل) — مش «صورتك مش واضحة». */
+export const VISION_UNAVAILABLE_MESSAGE = "معرفتش أقرا الصورة دلوقتي — جرّب كمان شوية أو سجّلها بالصوت.";
+export const VISION_UNAVAILABLE_BODY = { error: "vision_unavailable", message: VISION_UNAVAILABLE_MESSAGE };
+
 export type Rpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 
 export interface GateResult {
@@ -103,6 +111,8 @@ export interface GateResult {
   chargeId?: string;
   /** إعادة لنفس الطلب (zad_charge_once): اتخصم قبل كده، ففشلها مابيرجّعش خصم الأولاني. */
   replay?: boolean;
+  /** اتعدّت من سقف الصور المجاني — ترجع لو القراية فشلت أو رجعت فاضية. */
+  freePhoto?: boolean;
 }
 
 export const RETRY_LIMIT_MESSAGE = "الطلب ده اتعاد كتير — جرّب بصورة أو تسجيل جديد.";
@@ -143,6 +153,14 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter, requestKe
     return { refusal: { status: 503, body: { error: "entitlement_unavailable" } } };
   }
   const c = data as { allowed?: boolean; reason?: string; charge_id?: string } | null;
+  const freeCapped = {
+    refusal: { status: 429, body: { error: "free_photo_cap", message: FREE_PHOTO_CAP_MESSAGE } },
+  };
+  // رصيده خلص وسقف اليوم كمان: «شاهد إعلان» مش هتنفعه.
+  if (meter.kind === "scan" && c?.allowed !== true && c?.reason !== "retry_limit") {
+    const { data: peek } = await rpc("zad_free_photo_take", { p_user: userId, p_limit: FREE_PHOTOS_PER_DAY, p_peek: true });
+    if ((peek as { ok?: boolean } | null)?.ok === false) return freeCapped;
+  }
   if (c?.allowed !== true && c?.reason === "retry_limit") {
     return { refusal: { status: 429, body: { error: "daily_cap", message: RETRY_LIMIT_MESSAGE } } };
   }
@@ -167,6 +185,21 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter, requestKe
       },
     };
   }
+  let freePhoto = false;
+  if (meter.kind === "scan" && c.reason !== "already_charged") {
+    const { data: free, error: freeErr } = await rpc("zad_free_photo_take", { p_user: userId, p_limit: FREE_PHOTOS_PER_DAY });
+    if (freeErr) console.error("[meter] zad_free_photo_take failed, letting the call through:", freeErr.message);
+    const f = free as { ok?: boolean; counted?: boolean } | null;
+    if (!freeErr && f?.ok === false) {
+      if (c.reason === "quota") {
+        if (c.charge_id) await rpc("zad_energy_refund", { p_id: c.charge_id, p_by: "function" });
+        else await rpc("zad_entitlement_refund", { p_user: userId, p_kind: "scan" });
+      }
+      return freeCapped;
+    }
+    freePhoto = !freeErr && f?.counted === true;
+  }
+  const free = freePhoto ? { freePhoto: true } : {};
   if (meter.kind === "scan") {
     const { data: taken, error: takeErr } = await rpc("zad_rate_take", {
       p_user: userId, p_bucket: "photo_day", p_per_minute: 1000, p_per_day: PHOTOS_PER_DAY,
@@ -179,19 +212,22 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter, requestKe
         if (c.charge_id) await rpc("zad_energy_refund", { p_id: c.charge_id, p_by: "function" });
         else await rpc("zad_entitlement_refund", { p_user: userId, p_kind: "scan" });
       }
+      if (freePhoto) await rpc("zad_free_photo_refund", { p_user: userId });
       return photoCapped;
     }
   }
   if (c.reason === "already_charged") return { charged: meter.kind, chargeId: c.charge_id, replay: true };
   // 'quota' بس معناها إن فيه خصم حصل؛ media_pass و unlimited مابيخصموش.
-  if (c.reason !== "quota") return {};
+  if (c.reason !== "quota") return { ...free };
   // zad_charge_once فتح صف الدفتر بنفسه.
-  if (c.charge_id) return { charged: meter.kind, chargeId: c.charge_id };
+  if (c.charge_id) return { charged: meter.kind, chargeId: c.charge_id, ...free };
   // الدفتر: الخصم من غير نتيجة أو الرجوع الفاشل بيتسوّى بالكرون بعد ١٠ دقايق (zad_energy_settle).
   // تسجيل الدفتر فشل = نفس السلوك القديم، مايوقفش الأكشن.
   const { data: id, error: ledgerErr } = await rpc("zad_energy_open", { p_user: userId, p_kind: meter.kind });
   if (ledgerErr) console.error("[meter] zad_energy_open failed:", ledgerErr.message);
-  return typeof id === "string" && id && !ledgerErr ? { charged: meter.kind, chargeId: id } : { charged: meter.kind };
+  return typeof id === "string" && id && !ledgerErr
+    ? { charged: meter.kind, chargeId: id, ...free }
+    : { charged: meter.kind, ...free };
 }
 
 /**
@@ -199,6 +235,10 @@ export async function openGate(rpc: Rpc, userId: string, meter: Meter, requestKe
  * والكرون يعيده. قفل 'done' الفاشل بيتعاد مرة، عشان الكرون مايرجّعش نتيجة اتسلّمت.
  */
 export async function settleCharge(rpc: Rpc, gate: GateResult, userId: string, empty: boolean): Promise<void> {
+  if (empty && gate.freePhoto) {
+    const { error } = await rpc("zad_free_photo_refund", { p_user: userId });
+    if (error) console.error("[meter] free photo refund failed:", error.message);
+  }
   if (!gate.charged) return;
   if (empty) {
     if (gate.replay) return;

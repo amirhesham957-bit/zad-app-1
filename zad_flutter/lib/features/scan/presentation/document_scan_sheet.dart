@@ -29,6 +29,7 @@ import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
+import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -116,13 +117,17 @@ class DocumentScanSheet extends ConsumerWidget {
             children: <Widget>[
               _Retry(
                 kind: kind,
-                title: refusal?.title ?? 'مقدرتش أكمّل',
-                message:
-                    refusal?.message ?? 'النت أو السيرفر — جرب تاني كمان شوية.',
+                title: refusal == null
+                    ? 'مقدرتش أكمّل'
+                    : refusalTitle(context.l10n, refusal),
+                message: refusal == null
+                    ? 'النت أو السيرفر — جرب تاني كمان شوية.'
+                    : refusalMessage(context.l10n, refusal),
                 tone: refusal != null
                     ? ZadEmptyTone.waiting
                     : ZadEmptyTone.problem,
               ),
+              if (offersPhotoFallback(refusal)) const PhotoFallbackActions(),
               // The balance ran out: an ad can bring an attempt (٨ب.٢).
               if (refusal?.outOfAttempts ?? false) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),

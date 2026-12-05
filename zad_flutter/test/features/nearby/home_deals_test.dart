@@ -42,6 +42,14 @@ void main() {
     final p = read(<String, Object?>{'name': 'milk', 'price': 40}).single.paid;
     expect(p?.price, 40);
     expect(p?.cheaperBy, isNull);
+    expect(p?.byHouse, isFalse);
+    expect(
+      read(<String, Object?>{'name': 'milk', 'price': 40, 'by_house': true})
+          .single
+          .paid
+          ?.byHouse,
+      isTrue,
+    );
     expect(read(<String, Object?>{'price': 40}).single.paid, isNull);
     expect(read(null).single.paid, isNull);
   });

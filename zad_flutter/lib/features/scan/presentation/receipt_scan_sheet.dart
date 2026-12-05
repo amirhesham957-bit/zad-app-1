@@ -36,12 +36,14 @@ import 'package:zad/shared/ads/presentation/native_ad.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
 import 'package:zad/shared/market/application/account_time_zone.dart';
 import 'package:zad/shared/market/domain/market_examples.dart';
+import 'package:zad/shared/navigation/zad_screens.dart';
 import 'package:zad/shared/pharmacy/domain/pharmacy_intake.dart';
 import 'package:zad/shared/quota/application/retry_after_ad.dart';
 import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
+import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/domain/bank_twin.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
@@ -131,14 +133,23 @@ class ReceiptScanSheet extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               _Retry(
-                title: refusal?.title ?? 'مقدرتش أوصل للسيرفر',
+                title: refusal == null
+                    ? 'مقدرتش أوصل للسيرفر'
+                    : refusalTitle(context.l10n, refusal),
                 message:
-                    refusal?.message ??
+                    (refusal == null
+                        ? null
+                        : refusalMessage(context.l10n, refusal)) ??
                     'الصورة لسه معاك. جرب تاني لما النت يرجع.',
                 tone: refusal != null
                     ? ZadEmptyTone.waiting
                     : ZadEmptyTone.problem,
               ),
+              if (offersPhotoFallback(refusal))
+                PhotoFallbackActions(
+                  onType: () =>
+                      unawaited(ZadScreens.showQuickExpenseSheet(context)),
+                ),
               // The balance ran out: an ad can bring an attempt (٨ب.٢).
               if (refusal?.outOfAttempts ?? false) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),

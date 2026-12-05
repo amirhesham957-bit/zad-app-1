@@ -14,13 +14,30 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 ///
 /// [outOfAttempts]: the balance ran out (402) — an ad can help there, the
 /// pace (429) it cannot.
-typedef ServerRefusal = ({String title, String message, bool outOfAttempts});
+typedef ServerRefusal = ({
+  String title,
+  String message,
+  bool outOfAttempts,
+  String? code,
+});
+
+/// The free account's photos for today are used up.
+const String kFreePhotoCap = 'free_photo_cap';
+
+/// The photo reader itself is down or out of quota; the photo is not at fault.
+const String kVisionUnavailable = 'vision_unavailable';
+
+/// Whether another way in (voice, typing) should be offered with [refusal].
+bool offersPhotoFallback(ServerRefusal? refusal) =>
+    refusal?.code == kFreePhotoCap || refusal?.code == kVisionUnavailable;
 
 /// The refusal behind [error], or null for any other failure (offline, a
 /// server error), which the screen words itself.
 ServerRefusal? serverRefusal(Object? error) {
   if (error is! FunctionException) return null;
-  if (error.status != 402 && error.status != 429) return null;
+  if (error.status != 402 && error.status != 429 && error.status != 503) {
+    return null;
+  }
   final details = switch (error.details) {
     final Map<dynamic, dynamic> map => map,
     final String text => _decode(text),
@@ -28,7 +45,11 @@ ServerRefusal? serverRefusal(Object? error) {
   };
   final message = details?['message'];
   if (message is! String || message.isEmpty) return null;
+  final code = details?['error'];
+  // Any other 503 stays «could not reach the server».
+  if (error.status == 503 && code != kVisionUnavailable) return null;
   return (
+    code: code is String ? code : null,
     title: error.status == 402 ? 'رصيد المحاولات مايكفيش' : 'استنى شوية',
     message: message,
     outOfAttempts: error.status == 402,

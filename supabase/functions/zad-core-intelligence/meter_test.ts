@@ -77,10 +77,11 @@ Deno.test("a scan spends two attempts through consume, keyed on the caller", asy
   assertEquals(g, { charged: "scan" });
   assertEquals(db.calls[0].args, { p_user: "u1", p_bucket: "vision", p_per_minute: 6, p_per_day: 100 });
   assertEquals(db.calls.map((c) => c.fn), [
-    "zad_rate_take", "zad_photos_today", "zad_entitlement_consume", "zad_rate_take", "zad_energy_open",
+    "zad_rate_take", "zad_photos_today", "zad_entitlement_consume", "zad_free_photo_take", "zad_rate_take", "zad_energy_open",
   ]);
   assertEquals(db.calls[2].args, { p_user: "u1", p_kind: "scan", p_tz: "UTC" });
-  assertEquals(db.calls[3].args, { p_user: "u1", p_bucket: "photo_day", p_per_minute: 1000, p_per_day: 15 });
+  assertEquals(db.calls[3].args, { p_user: "u1", p_limit: 3 });
+  assertEquals(db.calls[4].args, { p_user: "u1", p_bucket: "photo_day", p_per_minute: 1000, p_per_day: 15 });
 });
 
 Deno.test("not enough attempts: 402 no_attempts with the balance, before any model call", async () => {

@@ -10062,5 +10062,51 @@
   "hcBadgePregnancy": "حمل",
   "@hcBadgePregnancy": {"description": "Health context badge and menu."},
   "hcMenuSubtitle": "اللي زاد ياخده في حسابه في الأكل",
-  "@hcMenuSubtitle": {"description": "Health context badge and menu."}
+  "@hcMenuSubtitle": {"description": "Health context badge and menu."},
+  "photoCapTitle": "خلصت صور النهارده",
+  "@photoCapTitle": {
+    "description": "Photo cap or photo reader down."
+  },
+  "photoCapMessage": "خلصت صور النهارده المجانية (٣ في اليوم) — بترجع بكرة. سجّلها بالصوت أو اكتبها بإيدك.",
+  "@photoCapMessage": {
+    "description": "Photo cap or photo reader down."
+  },
+  "photoUnavailableTitle": "القراية مش متاحة دلوقتي",
+  "@photoUnavailableTitle": {
+    "description": "Photo cap or photo reader down."
+  },
+  "photoUnavailableMessage": "معرفتش أقرا الصورة دلوقتي — جرّب كمان شوية أو سجّلها بالصوت.",
+  "@photoUnavailableMessage": {
+    "description": "Photo cap or photo reader down."
+  },
+  "photoSayIt": "سجّلها بالصوت",
+  "@photoSayIt": {
+    "description": "Photo cap or photo reader down."
+  },
+  "photoTypeIt": "اكتبها بإيدك",
+  "@photoTypeIt": {
+    "description": "Photo cap or photo reader down."
+  },
+  "placesNeedHome": "شغال، بس زاد لسه مايعرفش بيتك فين. لو إنت في البيت دلوقتي دوس «ده بيتي»، أو سيبه يعرفه في ليلتين. المكان بيفضل على موبايلك.",
+  "placesSetHome": "ده بيتي",
+  "placesSetHomeFailed": "ماقدرتش أحدد مكانك دلوقتي. جرّب تاني.",
+  "placesNeedAlways": "ناقص «السماح طول الوقت» من إعدادات الموقع، ومن غيره مفيش خروجة هتتسجل والتطبيق مقفول.",
+  "placesNeedLocation": "الموقع مقفول أو مرفوض على موبايلك.",
+  "placesOpenSettings": "افتح الإعدادات",
+  "placesOutingsOff": "لما تفعّل تنبيهات الشارع، زاد يعرف إمتى خرجت ورجعت وصرفت كام — من غير ما مكان بيتك يسيب موبايلك.",
+  "placesOutingsFailed": "ماقدرتش أقرا خروجاتك",
+  "placesRetry": "جرّب تاني",
+  "placesOutingsFailedBody": "خروجاتك موجودة، بس الاتصال ماجابهاش.",
+  "homeDealsPaidHome": "البيت دفع {price} في {name}",
+  "@homeDealsPaidHome": {
+    "description": "What someone in the household last paid.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

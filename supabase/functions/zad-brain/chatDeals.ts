@@ -288,7 +288,7 @@ export function describeChatDeals(
     const link = https(d.source_url);
     const mine = paidBefore(found.paid ?? [], d.item_name, Number(d.price), d.currency);
     const paid = mine
-      ? ` (هو دفع ${mine.price} ${d.currency ?? ""} في «${mine.name}»${mine.at ? ` يوم ${mine.at.slice(0, 10)}` : ""}${mine.cheaper_by ? ` — العرض أرخص بـ${mine.cheaper_by}` : ""})`
+      ? ` (${mine.by_house ? "حد في البيت دفع" : "هو دفع"} ${mine.price} ${d.currency ?? ""} في «${mine.name}»${mine.at ? ` يوم ${mine.at.slice(0, 10)}` : ""}${mine.cheaper_by ? ` — العرض أرخص بـ${mine.cheaper_by}` : ""})`
       : "";
     return `- ${d.item_name} — ${d.store}: ${Number(d.price)} ${d.currency ?? ""}${before}${until}${paid}${link ? ` — ${link}` : ""}`;
   });

@@ -20,6 +20,7 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_icons.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/core/design/tokens/zad_typography.dart';
+import 'package:zad/core/l10n/l10n.dart';
 import 'package:zad/features/scan/application/photo_scan_controller.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
@@ -28,6 +29,7 @@ import 'package:zad/shared/quota/domain/ad_kind.dart';
 import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
+import 'package:zad/shared/quota/presentation/photo_fallback.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 import 'package:zad/shared/worlds/art/art.dart';
@@ -114,12 +116,17 @@ class PhotoScanSheet extends ConsumerWidget {
             children: <Widget>[
               _Retry(
                 kind: kind,
-                title: refusal?.title ?? 'مقدرتش أوصل للسيرفر',
-                message: refusal?.message ?? 'جرب تاني لما النت يرجع.',
+                title: refusal == null
+                    ? 'مقدرتش أوصل للسيرفر'
+                    : refusalTitle(context.l10n, refusal),
+                message: refusal == null
+                    ? 'جرب تاني لما النت يرجع.'
+                    : refusalMessage(context.l10n, refusal),
                 tone: refusal != null
                     ? ZadEmptyTone.waiting
                     : ZadEmptyTone.problem,
               ),
+              if (offersPhotoFallback(refusal)) const PhotoFallbackActions(),
               // The balance ran out: an ad can bring an attempt (٨ب.٢).
               if (refusal?.outOfAttempts ?? false) ...<Widget>[
                 const SizedBox(height: ZadSpacing.md),

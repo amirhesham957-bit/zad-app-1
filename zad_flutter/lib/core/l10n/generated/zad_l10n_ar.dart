@@ -12402,6 +12402,64 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'اللي زاد ياخده في حسابه في الأكل';
+
+  @override
+  String get photoCapTitle => 'خلصت صور النهارده';
+
+  @override
+  String get photoCapMessage =>
+      'خلصت صور النهارده المجانية (٣ في اليوم) — بترجع بكرة. سجّلها بالصوت أو اكتبها بإيدك.';
+
+  @override
+  String get photoUnavailableTitle => 'القراية مش متاحة دلوقتي';
+
+  @override
+  String get photoUnavailableMessage =>
+      'معرفتش أقرا الصورة دلوقتي — جرّب كمان شوية أو سجّلها بالصوت.';
+
+  @override
+  String get photoSayIt => 'سجّلها بالصوت';
+
+  @override
+  String get photoTypeIt => 'اكتبها بإيدك';
+
+  @override
+  String get placesNeedHome =>
+      'شغال، بس زاد لسه مايعرفش بيتك فين. لو إنت في البيت دلوقتي دوس «ده بيتي»، أو سيبه يعرفه في ليلتين. المكان بيفضل على موبايلك.';
+
+  @override
+  String get placesSetHome => 'ده بيتي';
+
+  @override
+  String get placesSetHomeFailed => 'ماقدرتش أحدد مكانك دلوقتي. جرّب تاني.';
+
+  @override
+  String get placesNeedAlways =>
+      'ناقص «السماح طول الوقت» من إعدادات الموقع، ومن غيره مفيش خروجة هتتسجل والتطبيق مقفول.';
+
+  @override
+  String get placesNeedLocation => 'الموقع مقفول أو مرفوض على موبايلك.';
+
+  @override
+  String get placesOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get placesOutingsOff =>
+      'لما تفعّل تنبيهات الشارع، زاد يعرف إمتى خرجت ورجعت وصرفت كام — من غير ما مكان بيتك يسيب موبايلك.';
+
+  @override
+  String get placesOutingsFailed => 'ماقدرتش أقرا خروجاتك';
+
+  @override
+  String get placesRetry => 'جرّب تاني';
+
+  @override
+  String get placesOutingsFailedBody => 'خروجاتك موجودة، بس الاتصال ماجابهاش.';
+
+  @override
+  String homeDealsPaidHome(String price, String name) {
+    return 'البيت دفع $price في $name';
+  }
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -18501,4 +18559,47 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get hcMenuSubtitle => 'اللي ياخذه زاد في حسابه بالأكل';
+
+  @override
+  String get photoCapTitle => 'خلصت صور اليوم';
+
+  @override
+  String get photoCapMessage =>
+      'خلصت صور اليوم المجانية (٣ في اليوم) — ترجع بكرة. سجّلها بالصوت أو اكتبها بيدك.';
+
+  @override
+  String get photoUnavailableTitle => 'القراءة مو متاحة الحين';
+
+  @override
+  String get photoUnavailableMessage =>
+      'ما قدرت أقرأ الصورة الحين — جرّب بعد شوي أو سجّلها بالصوت.';
+
+  @override
+  String get photoSayIt => 'سجّلها بالصوت';
+
+  @override
+  String get photoTypeIt => 'اكتبها بيدك';
+
+  @override
+  String get placesNeedHome =>
+      'شغّال، بس زاد ما يعرف وين بيتك للحين. إذا كنت في البيت الحين اضغط «هذا بيتي»، أو خلّه يعرفه خلال ليلتين. المكان يبقى على جوالك.';
+
+  @override
+  String get placesSetHome => 'هذا بيتي';
+
+  @override
+  String get placesSetHomeFailed => 'ما قدرت أحدد مكانك الحين. جرّب مرة ثانية.';
+
+  @override
+  String get placesNeedAlways =>
+      'ناقص «السماح طوال الوقت» من إعدادات الموقع، وبدونه ما تتسجل أي طلعة والتطبيق مقفل.';
+
+  @override
+  String get placesOutingsOff =>
+      'إذا فعّلت تنبيهات الشارع، زاد يعرف متى طلعت ورجعت وكم صرفت، من غير ما يطلع مكان بيتك من جوالك.';
+
+  @override
+  String homeDealsPaidHome(String price, String name) {
+    return 'البيت دفع $price في $name';
+  }
 }

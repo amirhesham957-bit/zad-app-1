@@ -301,6 +301,9 @@ abstract final class ZadScreens {
   /// it was refused for good; whether they are on afterwards.
   static late Future<bool> Function(WidgetRef ref) askNotifications;
 
+  /// The talk-to-Zad sheet.
+  static late OpenScreen showVoiceSheet;
+
   // ── transactions
   /// Adds a transaction.
   static late OpenScreen showAddTransactionSheet;
