@@ -97,6 +97,7 @@ import { productNameKey } from "./productIdentity.ts";
 import { dealCodeRows } from "./dealCodes.ts";
 import { loadHomeDeals, loadSeasonDigest, ownOffersOpenedBy } from "./seasonDigest.ts";
 import { findChatDeals } from "./chatDeals.ts";
+import { loadWeekAhead, measureLive } from "./twinForecast.ts";
 import { declinedNow, dropRepeatSearchOffer, loadDeclined, offeredIn, rememberDeclined } from "./chatShop.ts";
 import { webPrice, webPriceReply } from "./webPrice.ts";
 import { brokeModePlan, isBrokeModeActive } from "../_shared/brokeMode.ts";
@@ -1561,6 +1562,8 @@ async function buildSnapshot(sb: SupabaseClient, userId: string) {
       return up ? { ...up, instruction: upcomingSeasonInstruction(up) } : null;
     })(),
     fuel_forecast: fuelLine,
+    // ٧٫٦: فاضي طول ما ZAD_TWIN_FORECAST مقفول (لحد ما القياس يعدّي).
+    week_ahead_spend: await loadWeekAhead(sb, userId, budgetState.timezone ?? "UTC", budgetState.currency ?? ""),
     commute: (commuteRow as { note?: string } | null)?.note ?? "",
     // ٧.٣: مواسم بلده جوه أسبوعين، بخطة الشرا والتوفير. فاضية = مفيش.
     season_plan: seasonPlanInstruction(upcomingCalendarSeasons(
@@ -3641,7 +3644,7 @@ ${offers("log_pharmacy_dose") ? `   - **«أخدته» / «خدت الدوا» /
 
 ${(offers("set_broke_mode") || snap?.broke_mode) ? `12. **وضع الطوارئ (broke_mode)**: «أنا مفلس/خلصت فلوسي/مفلس باقي الشهر» ⇒ set_broke_mode(active=true) فوراً، ورد بحنية من غير لوم: رقم مصروف اليوم (daily_cap) لو معروف، و٣ خطوات عملية (الأساسيات بس، الأكل من اللي في البيت، أجّل أي شراء مش ضروري). طول ما broke_mode مش null: **ممنوع** تقترح شراء أو عروض أو مطاعم أو اشتراكات جديدة أو تضيف لقايمة الشراء غير لو العميل طلب بنفسه، والوصفات من المخزون بس من غير أي صنف يتشرى. متقترحش إلغاء التزامات ثابتة (إيجار/قسط).` : ""}
 ${(offers("start_savings_challenge") || snap?.savings_challenge) ? `13. **تحدي التوفير (savings_challenge)**: «تحدي توفير/ساعدني أوفّر/تحدي ٣٠ يوم» ⇒ start_savings_challenge. لو فيه تحدي شغال: اذكر اليوم (day من length_days) والسلسلة (streak) لما يكون ليها معنى، شجّعه يفضل تحت daily_cap، ولو سأل «ينفع أشتري كذا؟» قارن بالسقف اليومي.` : ""}
-${snap?.commute ? `13هـ. **مواعيد يومه (commute)**: ${snap.commute} استخدمها في توقيت كلامك واقتراحاتك، ومتقولش تفاصيل عن مكانه؛ زاد مايعرفش أماكن.\n` : ""}${snap?.fuel_forecast ? `13د. **البنزين (fuel_forecast)**: ${snap.fuel_forecast}\n` : ""}${snap?.season_plan ? `13ج. **مواسم بلده (season_plan)**: ${snap.season_plan}\n` : ""}${(snap?.season_ahead) ? `13ب. **الموسم الجاي (season_ahead)**: اتبع season_ahead.instruction مرة في المحادثة لو الكلام عن البيت أو الشراء أو الميزانية — مش في كل رد، ومش في أول سطر.
+${snap?.commute ? `13هـ. **مواعيد يومه (commute)**: ${snap.commute} استخدمها في توقيت كلامك واقتراحاتك، ومتقولش تفاصيل عن مكانه؛ زاد مايعرفش أماكن.\n` : ""}${snap?.fuel_forecast ? `13د. **البنزين (fuel_forecast)**: ${snap.fuel_forecast}\n` : ""}${snap?.week_ahead_spend ? `13و. **الأسبوع الجاي (week_ahead_spend)**: ${snap.week_ahead_spend}\n` : ""}${snap?.season_plan ? `13ج. **مواسم بلده (season_plan)**: ${snap.season_plan}\n` : ""}${(snap?.season_ahead) ? `13ب. **الموسم الجاي (season_ahead)**: اتبع season_ahead.instruction مرة في المحادثة لو الكلام عن البيت أو الشراء أو الميزانية — مش في كل رد، ومش في أول سطر.
 ` : ""}${(snap?.season) ? `14. **المواسم (season)**: لو season مش null، اتبع season.instruction في كل كلامك واقتراحاتك (رمضان: مفيش أكل بالنهار، فطار وسحور؛ العيد: العيدية والعزومات متوقعة). متفترضش إن العميل صايم أو بيحتفل لو قال غير كده.` : ""}
 ${(offers("set_item_preference")) ? `15ب. **تفضيلات الصنف (set_item_preference)**: العميل قال البراند اللي بيجيبه أو اللي مش بيجيبه، أو إن صنف اتجاب صدفة ⇒ set_item_preference (مش remember)، ورد بسطر.
 ` : ""}${(offers("find_deals")) ? `15أ. **العروض (find_deals)**: «هاتلي عروض/دوّرلي على عرض/فيه عروض إيه/كود خصم/عايز أشتري كذا/عروض السينما/اقترح خروجة أو مطعم أو سفرية» ⇒ نادِ find_deals الأول واعرض العروض بأسعارها ولينكاتها. الميزانية عمرها ما تكون سبب ترفض أو تأجّل بيه البحث أو تقول «انزل بص بنفسك» — ممكن يكون بيخطط للشهر الجاي أو عنده فلوس تانية. نصيحة الفلوس لو لازمة: سطر واحد في آخر الرد بعد العروض. لو جاب سيرة حاجة ناوي يجيبها من غير ما يطلب بحث: «تحب أدوّرلك؟» مرة واحدة في المحادثة، ولو قال لأ ماتعرضش تاني. ونفس الكلام على «تحب أرشحلك خروجة أو مطعم؟».
@@ -4427,6 +4430,15 @@ async function handleRequest(req: Request): Promise<Response> {
     // testdata/bank_corpus.json على نفس برومبت البوابة اللي الإشعار الحقيقي بيعدّي عليه، على مفتاح
     // التقييم. مابيكتبش أي حاجة في حساب حد — بيصنّف بس. كل رسالة صف في zad_eval_results
     // (category bank)، والرد فيه النسب والهدف (المبلغ والاتجاه ٩٥٪، التاجر ٩٠٪).
+    // ٧٫٦: قياس توقّع التوأم قصاد الأساس. سر الكرون بس، أرقام مجمّعة، من غير كتابة.
+    if (body.action === "twin_forecast_measure") {
+      if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
+      }
+      const measurement = await measureLive(createClient(SUPABASE_URL, SERVICE_ROLE_KEY));
+      return new Response(JSON.stringify({ ok: true, ...measurement }), { headers: CORS_HEADERS });
+    }
+
     if (body.action === "bank_eval_run") {
       if (!(await secretMatches(req.headers.get("ZAD-PROACTIVE-CRON-SECRET"), "ZAD_PROACTIVE_CRON_SECRET"))) {
         return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: CORS_HEADERS });
