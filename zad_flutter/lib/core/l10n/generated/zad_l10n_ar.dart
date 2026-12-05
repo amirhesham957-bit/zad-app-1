@@ -12402,6 +12402,20 @@ class ZadL10nAr extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'اللي زاد ياخده في حسابه في الأكل';
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'الفاتورة فيها QR: $seller، الإجمالي $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'سجّل الإجمالي بس';
+
+  @override
+  String get scanQrReadItems => 'اقرا الأصناف';
+
+  @override
+  String get scanQrTotalRead => 'الإجمالي اتقرا من الـQR، راجعه وأكّد';
 }
 
 /// The translations for Arabic, as used in Saudi Arabia (`ar_SA`).
@@ -18501,4 +18515,18 @@ class ZadL10nArSa extends ZadL10nAr {
 
   @override
   String get hcMenuSubtitle => 'اللي ياخذه زاد في حسابه بالأكل';
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'الفاتورة فيها QR: $seller، الإجمالي $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'سجّل الإجمالي فقط';
+
+  @override
+  String get scanQrReadItems => 'اقرأ الأصناف';
+
+  @override
+  String get scanQrTotalRead => 'انقرأ الإجمالي من الـQR، راجعه وأكّد';
 }

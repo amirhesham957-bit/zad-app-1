@@ -10,8 +10,10 @@ import 'package:zad/core/design/tokens/zad_colors.dart';
 import 'package:zad/core/design/tokens/zad_spacing.dart';
 import 'package:zad/features/pharmacy/presentation/medicine_draft.dart';
 import 'package:zad/features/pharmacy/presentation/pharmacy_add_sheet.dart';
+import 'package:zad/features/pharmacy/presentation/pharmacy_logic.dart';
 import 'package:zad/shared/pharmacy/application/pharmacy_controller.dart';
 import 'package:zad/shared/pharmacy/domain/medicine.dart';
+import 'package:zad/shared/scan/application/barcode_shortcut.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 
 /// Opens Kotlin's add form for the customer's own medicine, filled in from
@@ -25,6 +27,21 @@ Future<void> showAddMedicineSheet(
     context,
     scanned: scanned,
     onSave: (d) async {
+      // A box read by photo: what the customer saved is what its code means.
+      final shortcut = container.read(barcodeShortcutProvider);
+      final code = scanned == null ? null : shortcut.pendingMedicineCode;
+      shortcut.pendingMedicineCode = null;
+      if (code != null) {
+        await shortcut.rememberMedicine(
+          code,
+          name: d.name,
+          category: d.category ?? kMedicineCategories.first,
+          quantity: d.quantity,
+          unit: d.unit,
+          activeIngredient: d.activeIngredient,
+          dosage: d.dosage,
+        );
+      }
       await container
           .read(pharmacyControllerProvider.notifier)
           .add(

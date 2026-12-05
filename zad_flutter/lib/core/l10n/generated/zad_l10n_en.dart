@@ -12590,4 +12590,18 @@ class ZadL10nEn extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'What Zad takes into account with food';
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'This invoice has a QR: $seller, total $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'Record the total only';
+
+  @override
+  String get scanQrReadItems => 'Read the items';
+
+  @override
+  String get scanQrTotalRead => 'Total read from the QR. Check it and confirm';
 }

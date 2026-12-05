@@ -37,8 +37,10 @@ import 'package:zad/shared/quota/domain/server_refusal.dart';
 import 'package:zad/shared/quota/presentation/ad_or_premium_actions.dart';
 import 'package:zad/shared/quota/presentation/attempts_chip.dart';
 import 'package:zad/shared/quota/presentation/out_of_attempts_sheet.dart';
+import 'package:zad/shared/scan/application/barcode_shortcut.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
+import 'package:zad/shared/scan/domain/barcode.dart';
 import 'package:zad/shared/scan/domain/scanned_document.dart';
 import 'package:zad/shared/scan/domain/scanned_receipt.dart';
 import 'package:zad/shared/settings/data/settings_repository.dart';
@@ -232,26 +234,49 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   /// Reads [bytes] in the current mode; throws what the server refused with.
   Future<void> _read(Uint8List bytes) async {
     final userId = ref.read(signedInUserIdProvider)() ?? '';
+    // The codes on the picture are read on the phone before any model.
+    final shortcut = ref.read(barcodeShortcutProvider);
+    final codes = await shortcut.read(bytes);
+    if (!mounted) return;
+    final product = codes.product;
     switch (_mode) {
       case CameraMode.pharmacy:
-        final med = await ref
+        var med = product == null ? null : shortcut.medicine(product);
+        final known = med != null;
+        med ??= await ref
             .read(visionScannerProvider)
             .medicine(userId: userId, image: bytes);
+        if (med != null) med = withExpiry(med, product?.expiry);
         if (med != null && med.name.trim().isNotEmpty) {
           unawaited(HapticFeedback.mediumImpact());
           _say('تم التعرف على: ${med.name}');
-          if (mounted) unawaited(_confirmMedicine(med));
+          if (mounted) {
+            unawaited(
+              _confirmMedicine(med, code: known ? null : product?.code),
+            );
+          }
         } else {
           _say('تعذر قراءة العلبة بدقة، يرجى المحاولة بزاوية أوضح');
         }
       case CameraMode.inventory:
-        final items = await ref
-            .read(visionScannerProvider)
-            .pantry(userId: userId, image: bytes);
+        final item = product == null ? null : shortcut.pantry(product);
+        final items = item != null
+            ? <ScannedPantryItem>[item]
+            : await ref
+                  .read(visionScannerProvider)
+                  .pantry(userId: userId, image: bytes);
         if (items.isNotEmpty) {
           unawaited(HapticFeedback.mediumImpact());
           _say('تم استخراج ${items.length} منتج! راجعها وأكّد');
-          if (mounted) unawaited(_confirmPantry(items));
+          // One item and one code: saving it teaches the code.
+          if (mounted) {
+            unawaited(
+              _confirmPantry(
+                items,
+                code: item == null && items.length == 1 ? product?.code : null,
+              ),
+            );
+          }
         } else {
           _say(
             'لم يتعرف AI على منتجات واضحة. جرب تصوير أقرب أو بإضاءة أفضل، '
@@ -259,6 +284,26 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
           );
         }
       case CameraMode.receipt:
+        // A Saudi e-invoice's QR carries the total: offered before the model.
+        if (codes.invoice case final invoice?) {
+          final onlyTotal = await _askInvoiceQr(invoice);
+          if (!mounted || onlyTotal == null) return;
+          if (onlyTotal) {
+            _say(context.l10n.scanQrTotalRead);
+            unawaited(
+              _confirmReceipt(
+                ScannedReceipt(
+                  total: invoice.total,
+                  category: '',
+                  storeName: invoice.seller,
+                  type: ReceiptType.general,
+                  purchasedOn: invoice.issuedAt,
+                ),
+              ),
+            );
+            return;
+          }
+        }
         final receipt = await ref
             .read(receiptScannerProvider)
             .scan(userId: userId, image: bytes);
@@ -274,7 +319,31 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     }
   }
 
-  Future<void> _confirmPantry(List<ScannedPantryItem> parsed) async {
+  /// True: the total from the QR; false: read the items; null: dismissed.
+  Future<bool?> _askInvoiceQr(ZatcaInvoice invoice) => showDialog<bool>(
+    context: context,
+    builder: (dialog) => AlertDialog(
+      icon: const Icon(Icons.qr_code_2),
+      content: Text(
+        dialog.l10n.scanQrFound(invoice.seller, _money(invoice.total)),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(dialog).pop(false),
+          child: Text(dialog.l10n.scanQrReadItems),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialog).pop(true),
+          child: Text(dialog.l10n.scanQrTotalOnly),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _confirmPantry(
+    List<ScannedPantryItem> parsed, {
+    String? code,
+  }) async {
     final kept = await showDialog<List<ScannedPantryItem>>(
       context: context,
       builder: (_) => _PantryConfirmDialog(items: parsed),
@@ -299,10 +368,13 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
           ),
       ],
     );
+    if (code != null && kept.length == 1) {
+      await ref.read(barcodeShortcutProvider).rememberPantry(code, kept.single);
+    }
     _say('تم الحقن: $summary');
   }
 
-  Future<void> _confirmMedicine(ScannedMedicine med) async {
+  Future<void> _confirmMedicine(ScannedMedicine med, {String? code}) async {
     final save = await showDialog<bool>(
       context: context,
       builder: (_) => _MedicineConfirmDialog(med: med),
@@ -314,6 +386,20 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     }
     await ref.read(cameraActionsProvider.notifier).addMedicine(med);
     if (!mounted) return;
+    if (code != null) {
+      await ref
+          .read(barcodeShortcutProvider)
+          .rememberMedicine(
+            code,
+            name: med.name,
+            category: med.category,
+            quantity: med.quantity,
+            unit: med.unit,
+            activeIngredient: med.activeIngredient,
+            dosage: med.dosage,
+          );
+      if (!mounted) return;
+    }
     setState(() => _image = null);
     _say('تم التعرف على: ${med.name}');
   }

@@ -20671,6 +20671,30 @@ abstract class ZadL10n {
   /// In ar, this message translates to:
   /// **'اللي زاد ياخده في حسابه في الأكل'**
   String get hcMenuSubtitle;
+
+  /// No description provided for @scanQrFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفاتورة فيها QR: {seller}، الإجمالي {total}.'**
+  String scanQrFound(String seller, String total);
+
+  /// No description provided for @scanQrTotalOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الإجمالي بس'**
+  String get scanQrTotalOnly;
+
+  /// No description provided for @scanQrReadItems.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقرا الأصناف'**
+  String get scanQrReadItems;
+
+  /// No description provided for @scanQrTotalRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي اتقرا من الـQR، راجعه وأكّد'**
+  String get scanQrTotalRead;
 }
 
 class _ZadL10nDelegate extends LocalizationsDelegate<ZadL10n> {

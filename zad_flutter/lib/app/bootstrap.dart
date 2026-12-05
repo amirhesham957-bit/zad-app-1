@@ -29,6 +29,7 @@ import 'package:zad/shared/market/application/arabic_variant.dart';
 import 'package:zad/shared/places/application/place_engine.dart';
 import 'package:zad/shared/places/data/background_location.dart';
 import 'package:zad/shared/presence/application/presence_controller.dart';
+import 'package:zad/shared/scan/data/barcode_reader.dart';
 import 'package:zad_bank_listener/zad_bank_listener.dart';
 import 'package:zad_geofence/zad_geofence.dart';
 
@@ -164,6 +165,7 @@ Future<void> bootstrap(Widget app) async {
           ),
           placeHostProvider.overrideWithValue(const PluginPlaceHost()),
           presenceHostProvider.overrideWithValue(const PluginPresenceHost()),
+          barcodeReaderProvider.overrideWithValue(const PluginBarcodeReader()),
           backgroundLocationProvider.overrideWithValue(
             const PluginBackgroundLocation(),
           ),

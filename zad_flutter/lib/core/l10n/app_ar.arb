@@ -10062,5 +10062,19 @@
   "hcBadgePregnancy": "حمل",
   "@hcBadgePregnancy": {"description": "Health context badge and menu."},
   "hcMenuSubtitle": "اللي زاد ياخده في حسابه في الأكل",
-  "@hcMenuSubtitle": {"description": "Health context badge and menu."}
+  "@hcMenuSubtitle": {"description": "Health context badge and menu."},
+  "scanQrFound": "الفاتورة فيها QR: {seller}، الإجمالي {total}.",
+  "@scanQrFound": {
+    "placeholders": {
+      "seller": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "scanQrTotalOnly": "سجّل الإجمالي بس",
+  "scanQrReadItems": "اقرا الأصناف",
+  "scanQrTotalRead": "الإجمالي اتقرا من الـQR، راجعه وأكّد"
 }

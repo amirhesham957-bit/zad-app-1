@@ -12536,4 +12536,18 @@ class ZadL10nTr extends ZadL10n {
 
   @override
   String get hcMenuSubtitle => 'Zad’ın yemekte dikkate aldıkları';
+
+  @override
+  String scanQrFound(String seller, String total) {
+    return 'Bu faturada QR var: $seller, toplam $total.';
+  }
+
+  @override
+  String get scanQrTotalOnly => 'Yalnızca toplamı kaydet';
+
+  @override
+  String get scanQrReadItems => 'Kalemleri oku';
+
+  @override
+  String get scanQrTotalRead => 'Toplam QR\'dan okundu. Kontrol edip onayla';
 }

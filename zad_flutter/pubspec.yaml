@@ -139,6 +139,7 @@ dependencies:
   google_mobile_ads: ^9.1.0
   adhan_dart: ^2.0.2
   cryptography: ^2.9.0
+  mobile_scanner: ^7.5.0
   # No envied. It exists to obfuscate compile-time secrets, and the only secret
   # the client holds is the Supabase anon key, which is designed to be public
   # and is guarded by RLS — obfuscating it buys nothing and costs a codegen

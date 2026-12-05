@@ -1833,5 +1833,9 @@
   "hcBadgeHypertension": "ضغط",
   "hcBadgeAllergy": "حساسية أكل",
   "hcBadgePregnancy": "حمل",
-  "hcMenuSubtitle": "اللي ياخذه زاد في حسابه بالأكل"
+  "hcMenuSubtitle": "اللي ياخذه زاد في حسابه بالأكل",
+  "scanQrFound": "الفاتورة فيها QR: {seller}، الإجمالي {total}.",
+  "scanQrTotalOnly": "سجّل الإجمالي فقط",
+  "scanQrReadItems": "اقرأ الأصناف",
+  "scanQrTotalRead": "انقرأ الإجمالي من الـQR، راجعه وأكّد"
 }

@@ -15,6 +15,7 @@ import 'package:zad/core/data/providers.dart';
 import 'package:zad/features/scan/application/scan_controller.dart';
 import 'package:zad/shared/inventory/application/pantry_intake.dart';
 import 'package:zad/shared/inventory/domain/receipt_intake.dart';
+import 'package:zad/shared/scan/application/barcode_shortcut.dart';
 import 'package:zad/shared/scan/data/receipt_scanner.dart';
 import 'package:zad/shared/scan/data/vision_scanner.dart';
 
@@ -83,6 +84,9 @@ class PhotoScanController extends Notifier<PhotoScanView> {
   bool get retriedAfterAd => _retried;
   bool _retried = false;
 
+  /// The barcode of a one-item shelf picture, kept until it is saved.
+  String? _pantryCode;
+
   /// Takes a photograph and has it read as [kind].
   Future<void> scan(PhotoKind kind, ReceiptImageSource source) =>
       _scan(kind, () => ref.read(receiptCameraProvider).capture(source));
@@ -122,18 +126,45 @@ class PhotoScanController extends Notifier<PhotoScanView> {
         return;
       }
 
+      // The barcode first: a code this phone already knows needs no model.
+      final shortcut = ref.read(barcodeShortcutProvider)
+        ..pendingMedicineCode = null;
+      _pantryCode = null;
+      final product = (await shortcut.read(image)).product;
+      if (!ref.mounted) return;
+      if (product != null) {
+        final item = kind == PhotoKind.pantry ? shortcut.pantry(product) : null;
+        final known = kind == PhotoKind.medicine
+            ? shortcut.medicine(product)
+            : null;
+        if (item != null || known != null) {
+          state = PhotoScanView(
+            stage: ScanStage.ready,
+            items: <ScannedPantryItem>[?item],
+            medicine: known,
+          );
+          return;
+        }
+      }
+
       final scanner = ref.read(visionScannerProvider);
       switch (kind) {
         case PhotoKind.pantry:
           final items = await scanner.pantry(userId: userId, image: image);
           if (!ref.mounted) return;
+          // One item and one code: the code is that item's.
+          if (items.length == 1) _pantryCode = product?.code;
           state = PhotoScanView(
             stage: items.isEmpty ? ScanStage.unreadable : ScanStage.ready,
             items: items,
           );
         case PhotoKind.medicine:
-          final medicine = await scanner.medicine(userId: userId, image: image);
+          var medicine = await scanner.medicine(userId: userId, image: image);
           if (!ref.mounted) return;
+          if (medicine != null) {
+            medicine = withExpiry(medicine, product?.expiry);
+            shortcut.pendingMedicineCode = product?.code;
+          }
           state = PhotoScanView(
             stage: medicine == null ? ScanStage.unreadable : ScanStage.ready,
             medicine: medicine,
@@ -178,6 +209,12 @@ class PhotoScanController extends Notifier<PhotoScanView> {
           category: item.category,
         ),
     ]);
+    final code = _pantryCode;
+    if (!intake.failed && code != null && ticked.length == 1) {
+      await ref
+          .read(barcodeShortcutProvider)
+          .rememberPantry(code, ticked.single);
+    }
     // Cleared either way. A failure can land after some rows were already
     // written, so keeping the reading for a second tap would add those twice.
     if (ref.mounted) state = PhotoScanView(lastIntake: intake);

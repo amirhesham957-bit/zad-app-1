@@ -4895,5 +4895,9 @@
   "hcBadgeHypertension": "Blood pressure",
   "hcBadgeAllergy": "Food allergy",
   "hcBadgePregnancy": "Pregnancy",
-  "hcMenuSubtitle": "What Zad takes into account with food"
+  "hcMenuSubtitle": "What Zad takes into account with food",
+  "scanQrFound": "This invoice has a QR: {seller}, total {total}.",
+  "scanQrTotalOnly": "Record the total only",
+  "scanQrReadItems": "Read the items",
+  "scanQrTotalRead": "Total read from the QR. Check it and confirm"
 }
